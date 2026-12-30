@@ -96,3 +96,63 @@ describe('Sent attachments', () => {
     expect(messageClient.getMessage).toHaveBeenCalledWith({ conversationId: 10n, messageId: 20n })
   })
 })
+
+function playable(kind: 'audio' | 'video'): MessageItem {
+  const type = kind === 'audio' ? MessageType.AUDIO : MessageType.VIDEO
+  const value = { fileId: kind, durationMs: 61000, sizeBytes: 42n }
+  const body = toBinary(
+    MessageBodySchema,
+    create(MessageBodySchema, {
+      type,
+      content: kind === 'audio' ? { case: 'audio', value } : { case: 'video', value }
+    })
+  )
+  return { ...msg, msg_type: type, body: Array.from(body) }
+}
+
+describe('Media playback', () => {
+  it.each(['audio', 'video'] as const)(
+    'loads %s only on demand and releases the blob on unmount',
+    async (kind) => {
+      const view = render(<MessageBubble msg={playable(kind)} isSelf={false} />)
+      expect(screen.queryByText('unsupported_message_type')).toBeNull()
+      expect(media.getDownloadURL).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByText('1:01'))
+      const player = await screen.findByLabelText(kind === 'audio' ? 'play_voice' : 'play_video')
+      expect(player.tagName).toBe(kind.toUpperCase())
+      expect(player.getAttribute('src')).toBe('blob:media')
+      expect(media.downloadFileAsBytes).toHaveBeenCalledWith('signed', undefined, 42, 1000)
+      view.unmount()
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:media')
+    }
+  )
+
+  it('retries download and decoding failures without showing the signed URL', async () => {
+    media.getDownloadURL.mockRejectedValueOnce(new Error('signed'))
+    render(<MessageBubble msg={playable('audio')} isSelf={false} />)
+    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(await screen.findByText('failed_to_load_click_to'))
+    fireEvent.error(await screen.findByLabelText('play_voice'))
+    await screen.findByText('failed_to_load_click_to')
+    expect(screen.queryByText('signed')).toBeNull()
+    expect(revokeObjectURL).toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores a pending download when the conversation changes', async () => {
+    let finish!: (data: Uint8Array) => void
+    const pending = new Promise<Uint8Array>((resolve) => {
+      finish = resolve
+    })
+    media.downloadFileAsBytes.mockReturnValue(pending)
+    const view = render(<MessageBubble msg={playable('audio')} isSelf={false} />)
+    fireEvent.click(screen.getByRole('button'))
+    await waitFor(() => expect(media.downloadFileAsBytes).toHaveBeenCalled())
+    view.rerender(
+      <MessageBubble msg={{ ...playable('audio'), conversation_id: '11' }} isSelf={false} />
+    )
+    finish(new Uint8Array(42))
+    await pending
+    expect(createObjectURL).not.toHaveBeenCalled()
+    expect(screen.getByText('play_voice')).toBeTruthy()
+  })
+})

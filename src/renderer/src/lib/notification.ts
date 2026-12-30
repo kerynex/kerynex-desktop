@@ -14,6 +14,8 @@ function getMessageSummary(env: MessageEnvelope): string {
   if (!c) return t('message.generic')
   switch (c.case) {
     case 'text': return c.value.text
+    case 'audio': return t('message.audio')
+    case 'video': return t('message.video')
     case 'image': return t('message.image')
     case 'markdown': return c.value.rawMarkdown
     case 'file': return c.value.filename

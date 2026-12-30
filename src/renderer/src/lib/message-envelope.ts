@@ -33,6 +33,8 @@ export function envelopeToMessageItem(env: MessageEnvelope): MessageItem {
   const bodyBytes = env.body ? toBinary(MessageBodySchema, env.body) : new Uint8Array()
   let content: string | null = null
   if (env.body?.content.case === 'text') content = env.body.content.value.text
+  else if (env.body?.content.case === 'audio') content = translate('message.audio')
+  else if (env.body?.content.case === 'video') content = translate('message.video')
   else if (env.body?.content.case === 'image') content = translate('image')
   else if (env.body?.content.case === 'markdown') content = env.body.content.value.rawMarkdown
   else if (env.body?.content.case === 'file') content = env.body.content.value.filename

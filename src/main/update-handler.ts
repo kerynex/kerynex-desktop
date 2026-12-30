@@ -156,6 +156,10 @@ function getMessageSummary(env: MessageEnvelope, content: string | null): string
     case 'text':
     case 'markdown':
       return content || translate('message.generic')
+    case 'audio':
+      return translate('message.audio')
+    case 'video':
+      return translate('message.video')
     case 'image':
       return translate('message.image')
     case 'file':
@@ -246,6 +250,8 @@ function envelopeToMessage(env: MessageEnvelope): Message {
   const body = env.body ? toBinary(MessageBodySchema, env.body) : new Uint8Array()
   let content: string | null = null
   if (env.body?.content.case === 'text') content = env.body.content.value.text
+  else if (env.body?.content.case === 'audio') content = translate('message.audio')
+  else if (env.body?.content.case === 'video') content = translate('message.video')
   else if (env.body?.content.case === 'image') content = translate('message.image')
   else if (env.body?.content.case === 'markdown') content = env.body.content.value.rawMarkdown
   else if (env.body?.content.case === 'file') content = env.body.content.value.filename

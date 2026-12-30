@@ -29,7 +29,7 @@ export async function downloadFileAsBytes(
   onProgress?: (percent: number) => void,
   expectedSize?: number,
   expiresAt = 0
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const target = URL.canParse(url) ? new URL(url) : null
   if (!target || target.protocol !== 'https:' || target.username || target.password)
     throw new Error('Invalid storage URL')
@@ -60,7 +60,7 @@ async function readObject(
   signal: AbortSignal,
   expectedSize?: number,
   onProgress?: (percent: number) => void
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const response = await fetch(url, {
     credentials: 'omit',
     redirect: 'manual',

@@ -3,6 +3,7 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { MessageType } from '@gen/shared/v1/message_pb'
 import RecoveredAttachment from './RecoveredAttachment'
+import MediaBubble from './MediaBubble'
 import ImageBubble from './ImageBubble'
 import FileBubble from './FileBubble'
 import RichText from './RichText'
@@ -131,6 +132,17 @@ export default function MessageBubble({
   const bubbleClass = `max-w-[65%] px-3.5 py-2.5 text-sm leading-relaxed rounded-2xl break-words select-text ${
     isSelf ? 'bg-[var(--bubble-self)] rounded-tr-sm' : 'bg-[var(--bubble-other)] rounded-tl-sm'
   }`
+
+  if (msg.msg_type === MessageType.AUDIO || msg.msg_type === MessageType.VIDEO) {
+    return (
+      <MediaBubble
+        key={`${msg.conversation_id}:${msg.message_id}:${msg.msg_type}`}
+        msg={msg}
+        bubbleClass={bubbleClass}
+        onContextMenu={onContextMenu}
+      />
+    )
+  }
 
   // CARD (msg_type=7)
   if (msg.msg_type === 7) {
