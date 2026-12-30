@@ -39,6 +39,7 @@ import { useMiniAppManagerStore } from '@/lib/stores/miniapp-manager-store'
 import { create, toBinary } from '@bufbuild/protobuf'
 import {
   MessageBodySchema,
+  type MessageBody,
   MessageType,
   ImageContentSchema,
   MarkdownContentSchema,
@@ -206,7 +207,8 @@ async function reconcileLocalMessageAfterSend(
   clientMsgId: string,
   conversationId: string,
   serverMsgId: string,
-  serverCreatedAt: number
+  serverCreatedAt: number,
+  sentBody: MessageBody
 ): Promise<void> {
   const msgStore = useMessageStore.getState()
   const localMessage = msgStore.localMessages.find(
@@ -226,6 +228,7 @@ async function reconcileLocalMessageAfterSend(
   const senderId = userStore.myProfile?.user_id ?? 0
   const acknowledgedMessage = buildAcknowledgedMessage(localMessage, {
     messageId: serverMsgId,
+    body: toBinary(MessageBodySchema, sentBody),
     createdAt: serverCreatedAt,
     senderId
   })
@@ -916,7 +919,8 @@ export default function Chat() {
         clientMsgId,
         selectedId,
         serverMsgId,
-        Number(res.createdAt)
+        Number(res.createdAt),
+        body
       )
       logger.debug('Chat', `Message sent, id=${res.messageId}`)
     } catch (err) {
@@ -949,8 +953,8 @@ export default function Chat() {
             value: create(ImageContentSchema, {
               fileId: mediaInfo.fileId,
               thumbnailFileId: mediaInfo.thumbnailFileId || '',
-              width: mediaInfo.width,
-              height: mediaInfo.height,
+              width: mediaInfo.width || lm.imageWidth || 0,
+              height: mediaInfo.height || lm.imageHeight || 0,
               sizeBytes: mediaInfo.size,
               format: mediaInfo.contentType
             })
@@ -983,8 +987,8 @@ export default function Chat() {
             mime_type: lm.localImageType,
             url: null,
             local_path: localPath,
-            width: mediaInfo.width,
-            height: mediaInfo.height,
+            width: mediaInfo.width || lm.imageWidth || 0,
+            height: mediaInfo.height || lm.imageHeight || 0,
             duration: null,
             thumbnail_url: null,
             thumbnail_path: null,
@@ -999,7 +1003,8 @@ export default function Chat() {
           lm.client_message_id,
           lm.conversation_id,
           serverMsgId,
-          Number(res.createdAt)
+          Number(res.createdAt),
+          body
         )
       } catch {
         await markLocalMessageFailedUnlessSent(lm.client_message_id, lm.conversation_id)
@@ -1072,7 +1077,8 @@ export default function Chat() {
           lm.client_message_id,
           lm.conversation_id,
           serverMsgId,
-          Number(res.createdAt)
+          Number(res.createdAt),
+          body
         )
 
         setFileUploadProgress((prev) => {
@@ -1115,7 +1121,8 @@ export default function Chat() {
         lm.client_message_id,
         lm.conversation_id,
         serverMsgId,
-        Number(res.createdAt)
+        Number(res.createdAt),
+        body
       )
     } catch {
       await markLocalMessageFailedUnlessSent(lm.client_message_id, lm.conversation_id)
@@ -1214,8 +1221,8 @@ export default function Chat() {
           value: create(ImageContentSchema, {
             fileId: mediaInfo.fileId,
             thumbnailFileId: mediaInfo.thumbnailFileId || '',
-            width: mediaInfo.width,
-            height: mediaInfo.height,
+            width: mediaInfo.width || imgW,
+            height: mediaInfo.height || imgH,
             sizeBytes: mediaInfo.size,
             format: mediaInfo.contentType
           })
@@ -1243,8 +1250,8 @@ export default function Chat() {
           mime_type: imageFile.type,
           url: null,
           local_path: localPath,
-          width: mediaInfo.width,
-          height: mediaInfo.height,
+          width: mediaInfo.width || imgW,
+          height: mediaInfo.height || imgH,
           duration: null,
           thumbnail_url: null,
           thumbnail_path: null,
@@ -1259,7 +1266,8 @@ export default function Chat() {
         clientMsgId,
         selectedId,
         serverMsgId,
-        Number(res.createdAt)
+        Number(res.createdAt),
+        body
       )
 
       logger.debug('Chat', `Image sent, id=${res.messageId}`)
@@ -1405,7 +1413,8 @@ export default function Chat() {
         clientMsgId,
         selectedId,
         serverMsgId,
-        Number(res.createdAt)
+        Number(res.createdAt),
+        body
       )
 
       logger.debug('Chat', `File sent, id=${res.messageId}`)

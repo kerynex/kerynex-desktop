@@ -38,7 +38,8 @@ describe('outbound message acknowledgement', () => {
       buildAcknowledgedMessage(localMessage, {
         messageId: '11',
         createdAt: 1_100,
-        senderId: 10009
+        senderId: 10009,
+        body: localMessage.body
       })
     ).toEqual({
       conversation_id: '10003',
@@ -56,11 +57,21 @@ describe('outbound message acknowledgement', () => {
     })
   })
 
+  it.each([2, 5])('stores uploaded bytes instead of the empty preview for type %i', (msg_type) => {
+    const body = new Uint8Array([8, msg_type])
+    const message = buildAcknowledgedMessage(
+      { ...localMessage, msg_type, body: [] },
+      { messageId: '11', createdAt: 1100, senderId: 10009, body }
+    )
+    expect(message.body).toEqual(body)
+  })
+
   it('advances the group preview and read cursor for a sent message', () => {
     const message: MessageItem = buildAcknowledgedMessage(localMessage, {
       messageId: '11',
       createdAt: 1_100,
-      senderId: 10009
+      senderId: 10009,
+      body: localMessage.body
     })
 
     expect(advanceConversationAfterOutboundMessage(conversation, message, 'Alice')).toEqual({
@@ -83,7 +94,8 @@ describe('outbound message acknowledgement', () => {
     const delayedMessage = buildAcknowledgedMessage(localMessage, {
       messageId: '11',
       createdAt: 1_100,
-      senderId: 10009
+      senderId: 10009,
+      body: localMessage.body
     })
 
     expect(
@@ -99,7 +111,8 @@ describe('outbound message acknowledgement', () => {
     const message = buildAcknowledgedMessage(localMessage, {
       messageId: '11',
       createdAt: 1_100,
-      senderId: 10009
+      senderId: 10009,
+      body: localMessage.body
     })
 
     expect(

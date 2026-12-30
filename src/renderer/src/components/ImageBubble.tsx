@@ -64,7 +64,9 @@ export default function ImageBubble({
       try {
         const bodyBytes = toMessageBytes(msg.body)
         const body = fromBinary(MessageBodySchema, bodyBytes)
-        if (body.content.case !== 'image') return
+        if (body.content.case !== 'image' || !body.content.value.fileId) {
+          throw new Error('Missing image metadata')
+        }
         const img = body.content.value
         const { fileId } = img
         const format = img.format || 'image/jpeg'
@@ -76,7 +78,7 @@ export default function ImageBubble({
         )) as { local_path: string | null; file_id: string }[]
         const cached = mediaFiles.find((f) => f.file_id === fileId)
 
-        if (cached?.local_path) {
+        if (cached?.local_path && retryKey === 0) {
           const exists = await window.api.fs.fileExists(cached.local_path)
           if (exists) {
             const nextSrc = toLocalMediaURL(cached.local_path)
@@ -122,6 +124,7 @@ export default function ImageBubble({
             }
           } else if (!cancelled) {
             setSrc(nextSrc)
+            setError(false)
           }
         } catch {
           /* Non-critical */
@@ -213,6 +216,7 @@ export default function ImageBubble({
         maxHeight: CHAT_IMAGE_MAX_SIDE
       }}
       onContextMenu={onContextMenu}
+      onError={() => setError(true)}
       onLoad={(e) => {
         const img = e.currentTarget
         setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight })

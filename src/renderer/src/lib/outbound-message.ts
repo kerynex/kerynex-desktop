@@ -7,6 +7,7 @@ interface MessageAcknowledgement {
   messageId: string
   createdAt: number
   senderId: number
+  body: MessageItem['body']
 }
 
 export function buildAcknowledgedMessage(
@@ -20,7 +21,7 @@ export function buildAcknowledgedMessage(
     sender_id: acknowledgement.senderId,
     msg_type: localMessage.msg_type,
     content: localMessage.content,
-    body: localMessage.body,
+    body: acknowledgement.body,
     reply_to_message_id: localMessage.reply_to_message_id,
     reply_context: null,
     edited: null,

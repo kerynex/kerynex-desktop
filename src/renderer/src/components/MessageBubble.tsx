@@ -1,12 +1,8 @@
-import {
-  lazy,
-  Suspense,
-  useMemo,
-  type ComponentPropsWithoutRef,
-  type MouseEventHandler
-} from 'react'
+import { lazy, Suspense, type ComponentPropsWithoutRef, type MouseEventHandler } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { MessageType } from '@gen/shared/v1/message_pb'
+import RecoveredAttachment from './RecoveredAttachment'
 import ImageBubble from './ImageBubble'
 import FileBubble from './FileBubble'
 import RichText from './RichText'
@@ -102,8 +98,22 @@ export default function MessageBubble({
   onMentionClick,
   onContextMenu
 }: MessageBubbleProps) {
-  // IMAGE (msg_type=2)
-  if (msg.msg_type === 2) {
+  if (
+    (msg.msg_type === MessageType.IMAGE || msg.msg_type === MessageType.FILE) &&
+    msg.message_id !== '0' &&
+    !msg.body.length
+  ) {
+    return (
+      <RecoveredAttachment
+        key={`${msg.conversation_id}:${msg.message_id}:${msg.msg_type}`}
+        msg={msg}
+        isSelf={isSelf}
+        onContextMenu={onContextMenu}
+      />
+    )
+  }
+
+  if (msg.msg_type === MessageType.IMAGE) {
     return (
       <ImageBubble
         msg={msg}
@@ -114,8 +124,7 @@ export default function MessageBubble({
     )
   }
 
-  // FILE (msg_type=5)
-  if (msg.msg_type === 5) {
+  if (msg.msg_type === MessageType.FILE) {
     return <FileBubble msg={msg} isSelf={isSelf} onContextMenu={onContextMenu} />
   }
 
@@ -149,8 +158,7 @@ export default function MessageBubble({
   }
 
   // TEXT and other types
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const entities = useMemo(() => extractEntities(msg.body), [msg.body])
+  const entities = extractEntities(msg.body)
 
   return (
     <div className={`${bubbleClass} whitespace-pre-wrap`} onContextMenu={onContextMenu}>
