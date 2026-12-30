@@ -16,25 +16,33 @@ interface Props {
 export function HistorySearch({ conversationId, messages, onClose, onLocate }: Props) {
   const [query, setQuery] = useState('')
   const [offset, setOffset] = useState(0)
-  const [results, setResults] = useState<Match[]>([])
+  const [response, setResponse] = useState<{
+    conversationId: string
+    text: string
+    offset: number
+    messages: MessageItem[]
+    rows: Match[] | null
+  }>()
   const [expanded, setExpanded] = useState<string | null>(null)
-  const [status, setStatus] = useState<'loading' | 'failed' | 'ready'>('ready')
   const getUserDisplay = useUserStore((state) => state.getUserDisplay)
   const text = query.trim()
+  const current =
+    response?.conversationId === conversationId &&
+    response.text === text &&
+    response.offset === offset &&
+    response.messages === messages
+  const results = current ? response.rows ?? [] : []
+  const status = !current ? 'loading' : response.rows === null ? 'failed' : 'ready'
 
   useEffect(() => {
     if (!text) return
     let active = true
-    setStatus('loading')
     const timer = setTimeout(async () => {
       try {
         const rows = await window.api.db.messages.searchText(conversationId, text, offset)
-        if (active) {
-          setResults(rows)
-          setStatus('ready')
-        }
+        if (active) setResponse({ conversationId, text, offset, messages, rows })
       } catch {
-        if (active) setStatus('failed')
+        if (active) setResponse({ conversationId, text, offset, messages, rows: null })
       }
     }, 200)
     return () => {
