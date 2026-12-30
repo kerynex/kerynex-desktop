@@ -10,6 +10,7 @@ import type { GroupInfo } from '../generated/shared/v1/group_pb'
 import {
   MessageBodySchema,
   MessageType,
+  StreamPhase,
   type MessageEnvelope
 } from '../generated/shared/v1/message_pb'
 import type { NonSnUpdate, SnUpdate } from '../generated/shared/v1/updates_pb'
@@ -257,7 +258,10 @@ function envelopeToMessage(env: MessageEnvelope): Message {
   else if (env.body?.content.case === 'file') content = env.body.content.value.filename
   else if (env.body?.content.case === 'card')
     content = env.body.content.value.fallbackText || translate('message.card')
-  else if (env.body?.content.case === 'stream') content = env.body.content.value.accumulatedText
+  else if (env.body?.content.case === 'stream') {
+    const stream = env.body.content.value
+    content = stream.accumulatedText || (stream.phase === StreamPhase.ERROR ? translate('message.interrupted') : '')
+  }
   else if (env.body?.content.case === 'group')
     content = groupEventContent(env.body.content.value as GroupContent)
   else if (env.body?.content.case === 'recalled') content = translate('message.recalled')
@@ -689,9 +693,8 @@ export async function handleNonSnUpdate(nonSnUpdate: NonSnUpdate): Promise<SyncC
     const env = update.value as MessageEnvelope
     if (env.body?.content.case === 'stream') {
       const stream = env.body.content.value
-      if (stream.phase === 3) {
+      if (stream.phase === StreamPhase.END || stream.phase === StreamPhase.ERROR) {
         const finalMsg = envelopeToMessage(env)
-        finalMsg.msg_type = MessageType.MARKDOWN
         getRepos().messages.upsert(finalMsg)
         emitNonSnUiEvent({
           type: 'nonSnUpdate',

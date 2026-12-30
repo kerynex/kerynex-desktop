@@ -29,6 +29,7 @@ import { initLocalSn, getLocalSn } from '@/lib/sync/sync-engine'
 import { useNetStatusStore } from '@/lib/network/net-status'
 import type { ConversationInfo } from '@gen/shared/v1/conversation_pb'
 import type { UserInfo } from '@gen/shared/v1/user_pb'
+import { isFinished } from '@/lib/streams'
 import { MessageType } from '@gen/shared/v1/message_pb'
 import {
   updateBadgeCount,
@@ -393,12 +394,13 @@ async function reloadActiveConversationMessages(): Promise<void> {
     window.api.db.messages.getByConversation(selectedId, 50),
     window.api.db.localMessages.getByConversation(selectedId)
   ])
-  const sorted = (msgs as MessageItem[]).sort((a, b) => a.created_at - b.created_at)
+  if (useConversationStore.getState().selectedId !== selectedId) return
+  const sorted = (msgs as MessageItem[]).reverse()
   const msgStore = useMessageStore.getState()
   msgStore.setMessages(sorted)
   for (const msg of sorted) {
     if (msg.msg_type !== MessageType.STREAM) continue
-    if (msg.content !== null) {
+    if (isFinished(msg)) {
       msgStore.removeStreamBuffer(msg.message_id)
       continue
     }

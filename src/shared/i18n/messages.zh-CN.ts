@@ -488,6 +488,7 @@ const messages = {
   'errors.unauthenticated': '未登录或登录已过期',
   'errors.requestFailed': '请求失败',
   'message.generic': '[消息]',
+  'message.interrupted': '回复已中断',
   'message.audio': '[语音]',
   'message.video': '[视频]',
   'play_voice': '播放语音',

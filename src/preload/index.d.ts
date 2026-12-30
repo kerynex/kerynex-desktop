@@ -169,7 +169,7 @@ interface DbApi {
     getByConversation: (
       convId: string,
       limit?: number,
-      beforeCreatedAt?: number
+      beforeMessageId?: string
     ) => Promise<Message[]>
     getById: (convId: string, msgId: string) => Promise<Message | undefined>
     upsert: (data: Message) => Promise<void>

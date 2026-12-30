@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS messages (
     PRIMARY KEY (conversation_id, message_id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_messages_cursor ON messages (conversation_id, CAST(message_id AS INTEGER) DESC);
 CREATE INDEX IF NOT EXISTS idx_messages_created_at ON messages (conversation_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS local_messages (

@@ -234,8 +234,8 @@ export function registerIpcHandlers(commonDb: DatabaseSync): () => void {
   )
   handle(
     'db:messages:getByConversation',
-    (_, ...[convId, limit, beforeCreatedAt]: Parameters<Repos['messages']['getByConversation']>) =>
-      getRepos().messages.getByConversation(convId, limit, beforeCreatedAt)
+    (_, ...[convId, limit, beforeMessageId]: Parameters<Repos['messages']['getByConversation']>) =>
+      getRepos().messages.getByConversation(convId, limit, beforeMessageId)
   )
   handle(
     'db:messages:searchText',

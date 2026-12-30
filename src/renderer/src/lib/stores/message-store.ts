@@ -40,6 +40,7 @@ export interface LocalMessageItem {
 }
 
 export interface StreamBuffer {
+  sequence?: number
   messageId: string
   conversationId: string
   accumulatedText: string

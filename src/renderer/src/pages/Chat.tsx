@@ -1,3 +1,5 @@
+import { attachmentBody } from '@/lib/attachment-body'
+import { historyPage, mergeHistory } from '@/lib/history-page'
 import { isGroupConversation } from '@/lib/conversation-utils'
 import { useClientConfigStore } from '@/lib/stores/client-config-store'
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
@@ -43,7 +45,6 @@ import {
   MessageType,
   ImageContentSchema,
   MarkdownContentSchema,
-  FileContentSchema,
   MessageEntitySchema,
   MentionEntitySchema,
   MessageEntityType,
@@ -140,6 +141,10 @@ function getMimeType(ext: string): string {
     json: 'application/json',
     xml: 'application/xml',
     mp3: 'audio/mpeg',
+    m4a: 'audio/mp4',
+    wav: 'audio/wav',
+    ogg: 'audio/ogg',
+    webm: 'video/webm',
     mp4: 'video/mp4',
     mov: 'video/quicktime',
     avi: 'video/x-msvideo'
@@ -226,12 +231,24 @@ async function reconcileLocalMessageAfterSend(
 
   const userStore = useUserStore.getState()
   const senderId = userStore.myProfile?.user_id ?? 0
-  const acknowledgedMessage = buildAcknowledgedMessage(localMessage, {
-    messageId: serverMsgId,
-    body: toBinary(MessageBodySchema, sentBody),
-    createdAt: serverCreatedAt,
-    senderId
-  })
+  const acknowledgedMessage = buildAcknowledgedMessage(
+    {
+      ...localMessage,
+      msg_type: sentBody.type,
+      content:
+        sentBody.content.case === 'audio'
+          ? translate('message.audio')
+          : sentBody.content.case === 'video'
+            ? translate('message.video')
+            : localMessage.content
+    },
+    {
+      messageId: serverMsgId,
+      body: toBinary(MessageBodySchema, sentBody),
+      createdAt: serverCreatedAt,
+      senderId
+    }
+  )
 
   msgStore.updateLocalMessageId(clientMsgId, serverMsgId)
   msgStore.updateLocalMessageState(clientMsgId, 2)
@@ -506,7 +523,8 @@ export default function Chat() {
   const [fileUploadProgress, setFileUploadProgress] = useState<Map<string, number>>(new Map())
   const listRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
-  const prevSelectedRef = useRef<string | null>(null)
+  const historyRequest = useRef<symbol | null>(null)
+  const scrollAnchor = useRef<{ height: number; top: number } | null>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const inputAreaRef = useRef<HTMLDivElement>(null)
   const dragDepthRef = useRef(0)
@@ -559,8 +577,12 @@ export default function Chat() {
   // Load messages when conversation changes
   useEffect(() => {
     if (!selectedId) return
-    if (prevSelectedRef.current === selectedId) return
-    prevSelectedRef.current = selectedId
+    const request = Symbol()
+    historyRequest.current = request
+    scrollAnchor.current = null
+    const active = () =>
+      historyRequest.current === request &&
+      useConversationStore.getState().selectedId === selectedId
 
     const msgStore = useMessageStore.getState()
     msgStore.clear()
@@ -570,14 +592,29 @@ export default function Chat() {
       .getState()
       .conversations.find((c) => c.conversation_id === selectedId)
 
-    // Load from DB
-    window.api.db.messages.getByConversation(selectedId, 50).then((msgs) => {
-      const sorted = (msgs as MessageItem[]).sort((a, b) => a.created_at - b.created_at)
-      msgStore.setMessages(sorted)
+    // Replace the temporary cache snapshot, keeping any live updates received while paging.
+    const preview = new Set<MessageItem>()
+    void historyPage(selectedId, undefined, active, 50, (cached) => {
+      for (const row of cached) preview.add(row)
+      useMessageStore.setState((state) => ({ messages: mergeHistory(cached, state.messages) }))
     })
+      .then(({ rows, hasMore }) => {
+        if (!active()) return
+        useMessageStore.setState((state) => ({
+          messages: mergeHistory(
+            rows,
+            state.messages.filter((row) => !preview.has(row))
+          ),
+          hasMore
+        }))
+        historyRequest.current = null
+      })
+      .catch(() => {
+        if (active()) historyRequest.current = null
+      })
 
-    // Load local messages
     window.api.db.localMessages.getByConversation(selectedId).then((lms) => {
+      if (useConversationStore.getState().selectedId !== selectedId) return
       for (const lm of lms as LocalMessageItem[]) msgStore.addLocalMessage(lm)
     })
 
@@ -606,6 +643,9 @@ export default function Chat() {
       if (!cached || Date.now() - cached.updated_at > ONE_HOUR) {
         void fetchGroupInfo(gid)
       }
+    }
+    return () => {
+      historyRequest.current = null
     }
   }, [selectedId])
 
@@ -740,6 +780,12 @@ export default function Chat() {
   // Uses multiple rAF frames to handle images that haven't loaded yet
   useEffect(() => {
     if (!listRef.current) return
+    const anchor = scrollAnchor.current
+    if (anchor) {
+      scrollAnchor.current = null
+      listRef.current.scrollTop = anchor.top + listRef.current.scrollHeight - anchor.height
+      return
+    }
     const scrollToBottom = () => {
       if (listRef.current) {
         listRef.current.scrollTop = listRef.current.scrollHeight
@@ -757,13 +803,8 @@ export default function Chat() {
     const content = contentRef.current
     const scrollEl = listRef.current
     if (!content || !scrollEl) return
-    const forceScrollUntil = Date.now() + 2000
     const observer = new ResizeObserver(() => {
-      const now = Date.now()
-      if (
-        now < forceScrollUntil ||
-        scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 100
-      ) {
+      if (scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 100) {
         scrollEl.scrollTop = scrollEl.scrollHeight
       }
     })
@@ -773,14 +814,34 @@ export default function Chat() {
 
   // Load more on scroll to top
   const handleScroll = useCallback(() => {
-    if (!listRef.current || !selectedId || !hasMore) return
-    if (listRef.current.scrollTop < 50 && messages.length > 0) {
-      const oldest = messages[0]
-      window.api.db.messages.getByConversation(selectedId, 50, oldest.created_at).then((msgs) => {
-        const sorted = (msgs as MessageItem[]).sort((a, b) => a.created_at - b.created_at)
-        useMessageStore.getState().prependMessages(sorted, sorted.length === 50)
+    const list = listRef.current
+    if (
+      !list ||
+      !selectedId ||
+      !hasMore ||
+      historyRequest.current ||
+      list.scrollTop >= 50 ||
+      !messages.length
+    )
+      return
+    const request = Symbol()
+    historyRequest.current = request
+    const active = () =>
+      historyRequest.current === request &&
+      useConversationStore.getState().selectedId === selectedId
+    void historyPage(selectedId, messages[0].message_id, active)
+      .then(({ rows, hasMore }) => {
+        if (!active()) return
+        if (rows.length) scrollAnchor.current = { height: list.scrollHeight, top: list.scrollTop }
+        useMessageStore.setState((state) => ({
+          messages: mergeHistory(rows, state.messages),
+          hasMore
+        }))
       })
-    }
+      .catch(() => logger.warn('Chat', 'Unable to load earlier messages'))
+      .finally(() => {
+        if (active()) historyRequest.current = null
+      })
   }, [selectedId, hasMore, messages])
 
   const sendMessage = async () => {
@@ -876,10 +937,17 @@ export default function Chat() {
 
     const entities = [...mentionEntities, ...urlEntities]
 
-    const body = create(MessageBodySchema, {
-      type: MessageType.TEXT,
-      content: { case: 'text', value: create(TextContentSchema, { text, entities }) }
-    })
+    const markdown =
+      !replyTo && !mentionEntities.length && text.startsWith('/md ') && text.slice(4).trim()
+    const body = markdown
+      ? create(MessageBodySchema, {
+          type: MessageType.MARKDOWN,
+          content: { case: 'markdown', value: { rawMarkdown: markdown } }
+        })
+      : create(MessageBodySchema, {
+          type: MessageType.TEXT,
+          content: { case: 'text', value: create(TextContentSchema, { text, entities }) }
+        })
     const bodyBytes = toBinary(MessageBodySchema, body)
 
     // Optimistic: add local message
@@ -887,8 +955,8 @@ export default function Chat() {
       client_message_id: clientMsgId,
       conversation_id: selectedId,
       message_id: '0',
-      msg_type: MessageType.TEXT,
-      content: text,
+      msg_type: body.type,
+      content: markdown || text,
       body: bodyBytes,
       reply_to_message_id: replyTo?.message_id ?? null,
       send_state: 0,
@@ -1024,18 +1092,7 @@ export default function Chat() {
           setFileUploadProgress((prev) => new Map(prev).set(lm.client_message_id, percent))
         })
 
-        const body = create(MessageBodySchema, {
-          type: MessageType.FILE,
-          content: {
-            case: 'file',
-            value: create(FileContentSchema, {
-              fileId: mediaInfo.fileId,
-              filename: lm.localFileName,
-              sizeBytes: BigInt(lm.localFileData.byteLength),
-              mimeType
-            })
-          }
-        })
+        const body = attachmentBody(mediaInfo, lm.localFileName, mimeType)
 
         const res = await messageClient.sendMessage({
           clientMessageId: BigInt(lm.client_message_id),
@@ -1161,7 +1218,7 @@ export default function Chat() {
       toast.error(translate('image_size_cannot_exceed_20mb'))
       return
     }
-    const name = filePath.split('/').pop() || 'image'
+    const name = filePath.split(/[\\/]/).pop() || 'image'
     const type = getImageMimeType(name) || 'image/jpeg'
     setPendingImage({ name, data: fileData, type })
   }
@@ -1291,7 +1348,7 @@ export default function Chat() {
     })
     if (result.canceled || !result.filePaths.length) return
     const filePath = result.filePaths[0]
-    const name = filePath.split('/').pop() || 'file'
+    const name = filePath.split(/[\\/]/).pop() || 'file'
 
     // If it's an image, route to image flow (need to read data)
     const imageType = getImageMimeType(name)
@@ -1364,18 +1421,7 @@ export default function Chat() {
         setFileUploadProgress((prev) => new Map(prev).set(clientMsgId, percent))
       })
 
-      const body = create(MessageBodySchema, {
-        type: MessageType.FILE,
-        content: {
-          case: 'file',
-          value: create(FileContentSchema, {
-            fileId: mediaInfo.fileId,
-            filename: fileName,
-            sizeBytes: BigInt(data.byteLength),
-            mimeType
-          })
-        }
-      })
+      const body = attachmentBody(mediaInfo, fileName, mimeType)
 
       const res = await messageClient.sendMessage({
         clientMessageId: BigInt(clientMsgId),
@@ -2224,7 +2270,11 @@ export default function Chat() {
                 }}
                 onPaste={handlePaste}
                 placeholder={
-                  editingMsg ? translate('edit_message_2') : replyTo ? translate('reply_2') : translate('type_a_message')
+                  editingMsg
+                    ? translate('edit_message_2')
+                    : replyTo
+                      ? translate('reply_2')
+                      : translate('type_a_message')
                 }
                 aria-label={translate('type_a_message_2')}
                 spellCheck={false}

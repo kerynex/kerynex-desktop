@@ -239,6 +239,15 @@ describe('MessageRepository', () => {
     expect(result?.client_message_id).toBe('123')
   })
 
+  it('does not let delayed history undo an edit or recall', () => {
+    repo.upsert({ ...msg, content: 'edited', updated_at: 2000 })
+    repo.upsert(msg)
+    expect(repo.getById(1, 100)?.content).toBe('edited')
+    repo.upsert({ ...msg, msg_type: 11, content: 'recalled' })
+    repo.upsert({ ...msg, updated_at: 3000 })
+    expect(repo.getById(1, 100)?.msg_type).toBe(11)
+  })
+
   it('should getByConversation with limit', () => {
     for (let i = 0; i < 5; i++) {
       repo.upsert({ ...msg, message_id: i, created_at: 1000 + i })
@@ -246,13 +255,13 @@ describe('MessageRepository', () => {
     expect(repo.getByConversation(1, 3)).toHaveLength(3)
   })
 
-  it('should getByConversation with beforeCreatedAt', () => {
+  it('should getByConversation with a message cursor even for identical timestamps', () => {
     for (let i = 0; i < 5; i++) {
-      repo.upsert({ ...msg, message_id: i, created_at: 1000 + i })
+      repo.upsert({ ...msg, message_id: i, created_at: 1000 })
     }
-    const results = repo.getByConversation(1, 50, 1003)
+    const results = repo.getByConversation(1, 50, '3')
     expect(results).toHaveLength(3)
-    expect(results.every((m) => m.created_at < 1003)).toBe(true)
+    expect(results.map((m) => String(m.message_id))).toEqual(['2', '1', '0'])
   })
 
   it('should delete single message', () => {

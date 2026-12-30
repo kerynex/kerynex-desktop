@@ -1,6 +1,6 @@
 import { toBinary } from '@bufbuild/protobuf'
 import { encodeReactions } from '@shared/reactions'
-import { MessageBodySchema, type MessageEnvelope } from '@gen/shared/v1/message_pb'
+import { MessageBodySchema, StreamPhase, type MessageEnvelope } from '@gen/shared/v1/message_pb'
 import type { GroupContent } from '@gen/shared/v1/group_event_pb'
 import type { MessageItem } from '@/lib/stores/message-store'
 import { useUserStore } from '@/lib/stores/user-store'
@@ -40,7 +40,10 @@ export function envelopeToMessageItem(env: MessageEnvelope): MessageItem {
   else if (env.body?.content.case === 'file') content = env.body.content.value.filename
   else if (env.body?.content.case === 'card')
     content = env.body.content.value.fallbackText || translate('card_message')
-  else if (env.body?.content.case === 'stream') content = env.body.content.value.accumulatedText
+  else if (env.body?.content.case === 'stream') {
+    const stream = env.body.content.value
+    content = stream.accumulatedText || (stream.phase === StreamPhase.ERROR ? translate('message.interrupted') : '')
+  }
   else if (env.body?.content.case === 'group')
     content = groupEventContent(env.body.content.value as GroupContent)
   else if (env.body?.content.case === 'recalled') content = translate('message_recalled')

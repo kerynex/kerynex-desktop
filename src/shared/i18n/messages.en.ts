@@ -492,6 +492,7 @@ const messages = {
   'errors.unauthenticated': 'Not signed in or session expired',
   'errors.requestFailed': 'Request failed',
   'message.generic': '[Message]',
+  'message.interrupted': 'Response interrupted',
   'message.audio': '[Voice message]',
   'message.video': '[Video]',
   'play_voice': 'Play voice message',

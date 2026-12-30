@@ -10,6 +10,8 @@
 
 [Quick start](#quick-start) · [Test and package](#test-and-package) · [Repository guide](#repository-guide) · [Contributing](CONTRIBUTING.md)
 
+Start a message with `/md ` to send Markdown. Replies and mentions keep their plain-text format.
+
 ## Quick start
 
 **Toolchain** · Node.js 24 / 26 · pnpm 10.18.3 · Buf CLI

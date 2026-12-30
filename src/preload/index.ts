@@ -166,8 +166,8 @@ const api = {
         ipcRenderer.invoke('db:messages:searchText', convId, query, offset),
       getReactions: (convId: string) => ipcRenderer.invoke('db:reactions:get', convId),
       mergeReactions: (payload: string, owner: number) => ipcRenderer.invoke('db:reactions:merge', payload, owner),
-      getByConversation: (convId: string, limit?: number, beforeCreatedAt?: number) =>
-        ipcRenderer.invoke('db:messages:getByConversation', convId, limit, beforeCreatedAt),
+      getByConversation: (convId: string, limit?: number, beforeMessageId?: string) =>
+        ipcRenderer.invoke('db:messages:getByConversation', convId, limit, beforeMessageId),
       getById: (convId: string, msgId: string) =>
         ipcRenderer.invoke('db:messages:getById', convId, msgId),
       upsert: (data: Message) => ipcRenderer.invoke('db:messages:upsert', data),

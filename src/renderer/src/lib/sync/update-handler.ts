@@ -1,4 +1,5 @@
 import { isPreviewMessage, replacePreview } from '@/lib/conversation-preview'
+import { isFinished, nextStreamText } from '@/lib/streams'
 import { toast } from 'sonner'
 import { logger } from '@/lib/logger'
 import { useConversationStore, type ConversationItem } from '@/lib/stores/conversation-store'
@@ -15,7 +16,7 @@ import type { Update } from '@gen/api/v1/gateway_frame_pb'
 import type { UserInfo } from '@gen/shared/v1/user_pb'
 import type { GroupInfo } from '@gen/shared/v1/group_pb'
 import { ConversationActionType, ConversationType } from '@gen/shared/v1/conversation_pb'
-import { MessageType, type MessageEnvelope } from '@gen/shared/v1/message_pb'
+import { StreamPhase, type MessageEnvelope } from '@gen/shared/v1/message_pb'
 import type { GroupContent } from '@gen/shared/v1/group_event_pb'
 import { isGroupConversation, getPeerIdFromPrivateConversation } from '@/lib/conversation-utils'
 import { useNavStore } from '@/lib/stores/nav-store'
@@ -279,26 +280,14 @@ export async function handleSnUpdate(snUpdate: SnUpdate, isPush: boolean): Promi
         )
         const msgStore = useMessageStore.getState()
         msgStore.addMessage(msg)
-        if (msg.msg_type === MessageType.STREAM) {
-          const existingBuf = msgStore.streamBuffers.get(msg.message_id)
-          if (existingBuf) {
-            // END arriving as snUpdate — finalize with accumulated text
-            msgStore.updateMessage(msg.conversation_id, msg.message_id, {
-              content: existingBuf.accumulatedText,
-              msg_type: MessageType.MARKDOWN
-            })
+        if (env.body?.content.case === 'stream') {
+          if (isFinished(msg)) {
             msgStore.removeStreamBuffer(msg.message_id)
-            await window.api.db.messages.upsert({
-              ...msg,
-              content: existingBuf.accumulatedText,
-              msg_type: MessageType.MARKDOWN
-            })
           } else {
-            // START — create stream buffer
-            msgStore.setStreamBuffer(msg.message_id, {
+            msgStore.ensureStreamBuffer(msg.message_id, {
               messageId: msg.message_id,
               conversationId: msg.conversation_id,
-              accumulatedText: '',
+              accumulatedText: msg.content ?? '',
               phase: 'START'
             })
           }
@@ -627,63 +616,30 @@ export async function handleNonSnUpdate(nonSnUpdate: NonSnUpdate): Promise<void>
         const convId = int64ToString(env.conversationId)
         const msgStore = useMessageStore.getState()
 
-        switch (stream.phase) {
-          case 1: // START
-            msgStore.ensureStreamBuffer(msgId, {
-              messageId: msgId,
-              conversationId: convId,
-              accumulatedText: stream.accumulatedText || '',
-              phase: 'START'
-            })
-            msgStore.addMessage(envelopeToMessageItem(env))
-            break
-          case 2: {
-            // DELTA
-            const existing = msgStore.messages.find(
-              (m) => m.conversation_id === convId && m.message_id === msgId
-            )
-            const buf = msgStore.ensureStreamBuffer(msgId, {
-              messageId: msgId,
-              conversationId: convId,
-              accumulatedText: existing?.content || stream.accumulatedText || '',
-              phase: 'START'
-            })
-            const newText = buf.accumulatedText + (stream.delta || '')
-            msgStore.setStreamBuffer(msgId, { ...buf, accumulatedText: newText, phase: 'DELTA' })
-            if (existing) {
-              msgStore.updateMessage(convId, msgId, { content: newText })
-            } else {
-              msgStore.addMessage({ ...envelopeToMessageItem(env), content: newText })
-            }
-            break
-          }
-          case 3: {
-            // END
-            const buf = msgStore.streamBuffers.get(msgId)
-            const finalMsg = envelopeToMessageItem(env)
-            finalMsg.msg_type = MessageType.MARKDOWN
-            if (buf) {
-              finalMsg.content = buf.accumulatedText + (stream.delta || '')
-            } else {
-              // Buffer already cleaned up by snUpdate handler — use existing message content
-              const existing = msgStore.messages.find(
-                (m) => m.conversation_id === convId && m.message_id === msgId
-              )
-              if (existing?.content) finalMsg.content = existing.content + (stream.delta || '')
-            }
-            await window.api.db.messages.upsert(finalMsg)
-            msgStore.addMessage(finalMsg)
-            msgStore.removeStreamBuffer(msgId)
-            break
-          }
-          case 4: {
-            // ERROR
-            msgStore.removeStreamBuffer(msgId)
-            const errMsg = envelopeToMessageItem(env)
-            errMsg.content = stream.errorMessage || 'Stream error'
-            msgStore.addMessage(errMsg)
-            break
-          }
+        if (useConversationStore.getState().selectedId !== convId) return
+        const existing = msgStore.messages.find(
+          (m) => m.conversation_id === convId && m.message_id === msgId
+        )
+        const buffer = msgStore.streamBuffers.get(msgId)
+        const terminal = stream.phase === StreamPhase.END || stream.phase === StreamPhase.ERROR
+        if (!terminal && existing && isFinished(existing)) return
+        const text = nextStreamText(stream, buffer, existing?.content ?? '')
+        if (terminal) {
+          const row = envelopeToMessageItem(env)
+          row.content = text || row.content
+          msgStore.removeStreamBuffer(msgId)
+          msgStore.addMessage(row)
+          await window.api.db.messages.upsert(row)
+        } else if (stream.phase === StreamPhase.START || stream.phase === StreamPhase.DELTA) {
+          if (stream.phase === StreamPhase.START && buffer) return
+          msgStore.setStreamBuffer(msgId, {
+            messageId: msgId,
+            conversationId: convId,
+            accumulatedText: text,
+            phase: stream.phase === StreamPhase.START ? 'START' : 'DELTA',
+            sequence: Math.max(buffer?.sequence ?? 0, stream.seq)
+          })
+          msgStore.addMessage({ ...envelopeToMessageItem(env), content: text })
         }
       }
       break

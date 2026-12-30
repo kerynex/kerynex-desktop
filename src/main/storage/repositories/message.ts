@@ -50,25 +50,27 @@ export class MessageRepository {
          VALUES (@conversation_id, @message_id, @client_message_id, @sender_id, @msg_type, @content, @body, @reply_to_message_id, @reply_context, @edited, @updated_at, @created_at)
          ON CONFLICT(conversation_id, message_id) DO UPDATE SET
            client_message_id = COALESCE(@client_message_id, client_message_id), msg_type = @msg_type, content = @content, body = @body, reply_context = @reply_context,
-           edited = @edited, updated_at = @updated_at`
+           edited = @edited, updated_at = @updated_at
+         WHERE (messages.msg_type != 11 OR @msg_type = 11)
+           AND (@msg_type = 11 OR COALESCE(@updated_at, 0) >= COALESCE(messages.updated_at, 0))`
       )
       .run(sqlParams(params))
   }
 
-  getByConversation(conversationId: string | number, limit = 50, beforeCreatedAt?: number): Message[] {
+  getByConversation(conversationId: string | number, limit = 50, beforeMessageId?: string): Message[] {
     const convId = int64ToString(conversationId)
-    if (beforeCreatedAt !== undefined) {
+    if (beforeMessageId !== undefined) {
       const rows = this.db
         .prepare(
-          `SELECT * FROM messages WHERE conversation_id = ? AND created_at < ?
-           ORDER BY created_at DESC LIMIT ?`
+          `SELECT * FROM messages WHERE conversation_id = ? AND CAST(message_id AS INTEGER) < CAST(? AS INTEGER)
+           ORDER BY CAST(message_id AS INTEGER) DESC LIMIT ?`
         )
-        .all(convId, beforeCreatedAt, limit)
+        .all(convId, beforeMessageId, limit)
       return this.attachReactions(sqlRows<Message>(rows), convId)
     }
     const rows = this.db
       .prepare(
-        'SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at DESC LIMIT ?'
+        'SELECT * FROM messages WHERE conversation_id = ? ORDER BY CAST(message_id AS INTEGER) DESC LIMIT ?'
       )
       .all(convId, limit)
     return this.attachReactions(sqlRows<Message>(rows), convId)
