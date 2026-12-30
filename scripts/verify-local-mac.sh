@@ -25,7 +25,7 @@ for arch in arm64 x64; do
     test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = io.github.kerynex.desktop
     test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$version"
     if [[ $arch = x64 ]]; then cpu=x86_64; else cpu=arm64; fi
-    lipo -verify_arch "$cpu" "$app/Contents/MacOS/Kerynex"
+    test "$(lipo -archs "$app/Contents/MacOS/Kerynex")" = "$cpu"
   done
   cmp "$tmp/$arch/Kerynex.app/Contents/Resources/app.asar" "$mount/Kerynex.app/Contents/Resources/app.asar"
   hdiutil detach "$mount" >/dev/null
