@@ -56,7 +56,7 @@ pnpm build
 
 Build output goes to `out/`. Use `pnpm generate` to refresh protocol bindings alone. Choose `pnpm dist:mac`, `pnpm dist:win` or `pnpm dist:linux` with the appropriate platform tools. Check the [packaging rules](electron-builder.yml) for the intended output, production dependencies and icons before distributing anything.
 
-On macOS, run `pnpm dist:mac:local` to build ad hoc signed ZIP and DMG files for both architectures. Run `bash scripts/verify-local-mac.sh` to check the extracted signatures, architectures and versions. Use these artifacts only for local testing. Sign with a developer certificate and notarize before distribution.
+On macOS, run `pnpm dist:mac:local` to build ad hoc signed ZIP and DMG files for both architectures. Run `bash scripts/verify-local-mac.sh` to check the extracted signatures, architectures and versions. Use a Developer ID certificate and notarization for a verified publisher identity.
 
 For icon changes, edit the [app icon](src/renderer/src/assets/kerynex.svg) or [monochrome tray mark](src/renderer/src/assets/tray.svg), then run `pnpm generate:icons`. Packaging uses the PNG, ICO and ICNS files in `build/`.
 
@@ -69,6 +69,16 @@ For icon changes, edit the [app icon](src/renderer/src/assets/kerynex.svg) or [m
 | [`src/renderer/`](src/renderer/) | React views and state |
 | [`src/shared/`](src/shared/) | Shared types and translations |
 | [`src/generated/`](src/generated/) | Generated protocol bindings |
+
+## Releases
+
+Push a new stable `vMAJOR.MINOR.PATCH` tag to publish a [GitHub Release](https://github.com/kerynex/kerynex-desktop/releases) after the [workflow](.github/workflows/verify.yml) passes. Packages include Intel and Apple silicon DMGs and ZIPs, a Windows x64 installer, a Linux x64 AppImage and `desktop.json`. The macOS builds are ad hoc signed and not notarized. The Windows installer is unsigned.
+
+Check the downloaded file against `SHA256SUMS` or verify its build provenance with the GitHub CLI.
+
+```sh
+gh attestation verify ./FILE --repo kerynex/kerynex-desktop
+```
 
 ## Community
 

@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Cancel stale checks without interrupting a tag publication.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' && github.event_name != 'workflow_dispatch' }}
+
 jobs:
   check:
     timeout-minutes: 45
@@ -28,6 +33,14 @@ jobs:
         shell: bash
         working-directory: kerynex-desktop
     steps:
+      - name: Validate stable release tag
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        shell: bash
+        working-directory: .
+        run: |
+          part='(0|[1-9][0-9]*)'
+          [[ "$GITHUB_REF_NAME" =~ ^v${part}\.${part}\.${part}$ && "$GITHUB_REF_NAME" != v0.0.0 ]] ||
+            { echo "::error::Expected a stable vMAJOR.MINOR.PATCH tag"; exit 1; }
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -50,6 +63,15 @@ jobs:
           node-version: '24'
           cache: pnpm
           cache-dependency-path: kerynex-desktop/pnpm-lock.yaml
+      - name: Set desktop version from tag
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.version = process.env.GITHUB_REF_NAME.slice(1);
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          '
       - name: Install locked dependencies
         run: |
           pnpm install --frozen-lockfile
@@ -76,3 +98,100 @@ jobs:
             kerynex-desktop/dist/*.dmg
             kerynex-desktop/dist/*.exe
             kerynex-desktop/dist/*.AppImage
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: publish-stable
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Check release order and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref=$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)
+          test "$ref" = "$GITHUB_SHA"
+          gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.prerelease == false) | .tag_name' > versions
+          python3 - <<'PYTHON'
+          import os, re
+          def version(tag):
+              return tuple(map(int, tag[1:].split(".")))
+          tag = os.environ["TAG"]
+          for old in open("versions").read().splitlines():
+              if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", old) and version(old) >= version(tag):
+                  raise SystemExit(f"Release {old} already exists or is newer")
+          PYTHON
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*-test
+          path: assets
+          merge-multiple: true
+      - name: Check release files
+        working-directory: assets
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import datetime, hashlib, json, os, pathlib
+          tag = os.environ["TAG"]
+          prefix = "kerynex-desktop-" + tag[1:]
+          targets = [
+              ("macos", "arm64", prefix + "-arm64.dmg"),
+              ("macos", "x86_64", prefix + "-x64.dmg"),
+              ("windows", "x86_64", "kerynex-desktop-Setup-" + tag[1:] + ".exe"),
+              ("linux", "x86_64", prefix + "-x64.AppImage"),
+          ]
+          expected = {name for _, _, name in targets} | {prefix + "-" + cpu + ".zip" for cpu in ("arm64", "x64")}
+          if {p.name for p in pathlib.Path(".").iterdir()} != expected:
+              raise SystemExit("Missing or unexpected desktop package")
+          assets = []
+          for platform, arch, name in targets:
+              path = pathlib.Path(name)
+              if not path.stat().st_size:
+                  raise SystemExit("Empty desktop package")
+              with path.open("rb") as stream:
+                  checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+              assets.append(dict(platform=platform, arch=arch, available=True,
+                                 download_url=f"https://github.com/{os.environ['GH_REPO']}/releases/download/{tag}/{name}",
+                                 checksum_sha256=checksum, size_bytes=path.stat().st_size))
+          manifest = dict(version=tag[1:], release_date=datetime.date.today().isoformat(), assets=assets)
+          pathlib.Path("desktop.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          PYTHON
+          sha256sum *.dmg *.zip *.exe *.AppImage desktop.json > SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+      - uses: actions/attest@v4
+        with:
+          subject-path: assets/*
+          create-storage-record: false
+      - name: Publish verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" --verify-tag --draft --generate-notes --title "Kerynex Desktop $TAG" \
+            --notes 'macOS 使用临时签名，未经 Apple 公证。Windows 安装程序未签名。macOS builds are ad hoc signed and not notarized. The Windows installer is unsigned. Check SHA256SUMS and GitHub build provenance before installation.'
+          gh release upload "$TAG" assets/*
+          gh release view "$TAG" --json assets > uploaded.json
+          python3 - <<'PYTHON'
+          import hashlib, json, pathlib
+          local = {}
+          for file in pathlib.Path("assets").iterdir():
+              with file.open("rb") as stream:
+                  digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+              local[file.name] = (file.stat().st_size, digest)
+          uploaded = json.load(open("uploaded.json"))["assets"]
+          remote = {a["name"]: (a["size"], a["digest"]) for a in uploaded if a["state"] == "uploaded"}
+          if not local or len(local) != len(uploaded) or local != remote:
+              raise SystemExit("Incomplete draft release")
+          PYTHON
+          gh release edit "$TAG" --draft=false --latest --verify-tag

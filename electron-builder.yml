@@ -68,6 +68,7 @@ nsis:
     - en_US
     - zh_CN
 linux:
+  artifactName: ${name}-${version}-${arch}.${ext}
   target:
     - target: AppImage
       arch:

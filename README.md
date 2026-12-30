@@ -56,7 +56,7 @@ pnpm build
 
 构建输出位于 `out/`。仅更新协议时运行 `pnpm generate`。制作本机安装包可选择 `pnpm dist:mac`、`pnpm dist:win` 或 `pnpm dist:linux`，需要对应平台工具。打包前检查 [资源清单](electron-builder.yml)，确认只包含本次构建输出、必要依赖和指定图标。
 
-在 macOS 上运行 `pnpm dist:mac:local` 可为两种架构生成临时签名的 ZIP 和 DMG。使用 `bash scripts/verify-local-mac.sh` 解包检查签名、架构和版本。该命令仅用于本地验收。正式分发前请使用开发者证书签名并完成公证。
+在 macOS 上运行 `pnpm dist:mac:local` 可为两种架构生成临时签名的 ZIP 和 DMG。使用 `bash scripts/verify-local-mac.sh` 解包检查签名、架构和版本。如需 Apple 认可的发布者身份，请使用开发者证书签名并完成公证。
 
 仅更新图标时，修改[应用图标](src/renderer/src/assets/kerynex.svg)或[单色托盘图标](src/renderer/src/assets/tray.svg)，运行 `pnpm generate:icons`。安装包使用 `build/` 下的 PNG、ICO 和 ICNS 文件。
 
@@ -69,6 +69,16 @@ pnpm build
 | [`src/renderer/`](src/renderer/) | React 视图和状态 |
 | [`src/shared/`](src/shared/) | 共享类型和多语言资源 |
 | [`src/generated/`](src/generated/) | 生成的协议绑定 |
+
+## 版本发布
+
+维护者推送新的稳定标签 `vMAJOR.MINOR.PATCH` 后，[工作流](.github/workflows/verify.yml)会在检查通过后创建 [GitHub Release](https://github.com/kerynex/kerynex-desktop/releases)。发布 macOS 的 Intel 与 Apple 芯片版 DMG 和 ZIP、Windows x64 安装程序、Linux x64 AppImage 和 `desktop.json`。macOS 使用临时签名，未经 Apple 公证。Windows 安装程序未签名。
+
+下载后可对照 `SHA256SUMS` 检查文件，或用下面的命令验证构建来源。
+
+```sh
+gh attestation verify ./FILE --repo kerynex/kerynex-desktop
+```
 
 ## 参与项目
 
