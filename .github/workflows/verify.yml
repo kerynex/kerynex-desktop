@@ -5,6 +5,11 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      publish_run:
+        description: "Optional failed tag run ID to resume after all platform checks passed"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -16,6 +21,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.event_name != 'workflow_dispatch' || !inputs.publish_run
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -100,7 +106,11 @@ jobs:
             kerynex-desktop/dist/*.AppImage
 
   release:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'push' && github.ref_type == 'tag' && needs.check.result == 'success') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+        inputs.publish_run != '' && needs.check.result == 'skipped'))
     needs: [check]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -108,20 +118,54 @@ jobs:
       group: publish-stable
       cancel-in-progress: false
     permissions:
+      actions: read
       contents: write
       id-token: write
       attestations: write
     env:
       GH_REPO: ${{ github.repository }}
-      TAG: ${{ github.ref_name }}
+      ARTIFACT_RUN: ${{ inputs.publish_run || github.run_id }}
     steps:
+      - name: Verify source workflow and successful platform builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_RUN" =~ ^[0-9]+$ ]]
+          url="repos/$GH_REPO/actions/runs/$ARTIFACT_RUN"
+          gh api "$url" > source.json
+          gh api "$url/jobs" > jobs.json
+          python3 - <<'PYTHON'
+          import json, os, re
+          run = json.load(open("source.json"))
+          tag = run["head_branch"]
+          repo = os.environ["GH_REPO"]
+          if (run["event"] != "push" or run["path"] != ".github/workflows/verify.yml" or
+              run["repository"]["full_name"] != repo or run["head_repository"]["full_name"] != repo or
+              not re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", tag)):
+              raise SystemExit("Expected an original release run in this repository")
+          jobs = json.load(open("jobs.json"))["jobs"]
+          checks = {job["name"] for job in jobs if job["conclusion"] == "success"}
+          required = {"check (macos-latest, mac)", "check (windows-latest, win)", "check (ubuntu-latest, linux)"}
+          if not required.issubset(checks):
+              raise SystemExit("Missing a successful build")
+          if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch" and run["conclusion"] != "failure":
+              raise SystemExit("Only failed publication runs may be resumed")
+          with open(os.environ["GITHUB_ENV"], "a") as out:
+              print("TAG=" + tag, file=out)
+              print("SOURCE_SHA=" + run["head_sha"], file=out)
+          PYTHON
       - name: Check release order and tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ref=$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)
-          test "$ref" = "$GITHUB_SHA"
+          test "$ref" = "$SOURCE_SHA"
+          if gh api "repos/$GH_REPO/git/ref/heads/$TAG" >/dev/null 2>&1; then
+            echo "::error::A branch shadows this tag"
+            exit 1
+          fi
           gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.prerelease == false) | .tag_name' > versions
           python3 - <<'PYTHON'
           import os, re
@@ -134,6 +178,8 @@ jobs:
           PYTHON
       - uses: actions/download-artifact@v4
         with:
+          run-id: ${{ env.ARTIFACT_RUN }}
+          github-token: ${{ github.token }}
           pattern: desktop-*-test
           path: assets
           merge-multiple: true
@@ -145,6 +191,13 @@ jobs:
           import datetime, hashlib, json, os, pathlib
           tag = os.environ["TAG"]
           prefix = "kerynex-desktop-" + tag[1:]
+          # AppImage tooling spells the x64 architecture x86_64.
+          linux = pathlib.Path(prefix + "-x86_64.AppImage")
+          if linux.is_file():
+              normalized = pathlib.Path(prefix + "-x64.AppImage")
+              if normalized.exists():
+                  raise SystemExit("Ambiguous AppImage artifacts")
+              linux.rename(normalized)
           targets = [
               ("macos", "arm64", prefix + "-arm64.dmg"),
               ("macos", "x86_64", prefix + "-x64.dmg"),
@@ -153,7 +206,7 @@ jobs:
           ]
           expected = {name for _, _, name in targets} | {prefix + "-" + cpu + ".zip" for cpu in ("arm64", "x64")}
           if {p.name for p in pathlib.Path(".").iterdir()} != expected:
-              raise SystemExit("Missing or unexpected desktop package")
+              raise SystemExit(f"Unexpected package set: {sorted(p.name for p in pathlib.Path('.').iterdir())}")
           assets = []
           for platform, arch, name in targets:
               path = pathlib.Path(name)
