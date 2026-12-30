@@ -1,0 +1,19 @@
+Supplemental notices for JavaScript packages
+
+@bufbuild/protobuf 2.11.0
+Copyright 2021-2026 Buf Technologies, Inc.
+Apache-2.0 AND BSD-3-Clause
+https://github.com/bufbuild/protobuf-es/tree/v2.11.0/packages/protobuf
+The repository license is in protobuf-es-LICENSE.txt.
+The notice from dist/esm/wire/varint.js is in protobuf-es-varint-BSD.txt.
+
+@connectrpc/connect 2.1.1
+@connectrpc/connect-web 2.1.1
+@connectrpc/connect-node 2.1.1
+Copyright 2021-2025 The Connect Authors
+Apache-2.0
+https://github.com/connectrpc/connect-es/tree/v2.1.1
+The repository license is in connect-es-LICENSE.txt.
+
+See BUNDLED-NOTICES.txt for additional JavaScript, CSS and helper notices.
+Modules packaged separately retain their own license files inside app.asar.

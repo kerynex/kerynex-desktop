@@ -1,0 +1,632 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+:root {
+  --radius: 0.75rem;
+  --sidebar-nav-width: 72px;
+  --conversation-list-width: 280px;
+
+  /* 浅色主题 */
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --border: #e5e5e5;
+  --primary: #7638E6;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --bubble-self: #F0E9FF;
+  --bubble-other: #f3f4f6;
+  --popover: #ffffff;
+  --popover-border: #e5e5e5;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #141414;
+  --muted: #262626;
+  --muted-foreground: #a3a3a3;
+  --border: #262626;
+  --primary: #B99BFF;
+  --primary-foreground: #21084A;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --accent: #262626;
+  --accent-foreground: #fafafa;
+  --bubble-self: #30204F;
+  --bubble-other: #262626;
+  --popover: #1c1c1c;
+  --popover-border: #3a3a3a;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* macOS 标题栏拖拽区域 */
+.titlebar-drag {
+  -webkit-app-region: drag;
+}
+
+.titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Shared z-index scale */
+.z-titlebar {
+  z-index: 50;
+}
+
+.z-titlebar-content {
+  z-index: 51;
+}
+
+.z-panel {
+  z-index: 60;
+}
+
+.z-floating {
+  z-index: 100;
+}
+
+.z-modal {
+  z-index: 200;
+}
+
+.z-critical-modal {
+  z-index: 9999;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.2);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.4);
+}
+
+/* Markdown message styles */
+.markdown-body {
+  line-height: 1.6;
+}
+.markdown-body p {
+  margin: 0.25em 0;
+}
+.markdown-body p:first-child {
+  margin-top: 0;
+}
+.markdown-body p:last-child {
+  margin-bottom: 0;
+}
+.markdown-body h1, .markdown-body h2, .markdown-body h3,
+.markdown-body h4, .markdown-body h5, .markdown-body h6 {
+  margin: 0.5em 0 0.25em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.markdown-body h1 { font-size: 1.25em; }
+.markdown-body h2 { font-size: 1.15em; }
+.markdown-body h3 { font-size: 1.05em; }
+.markdown-body code {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-family: "SF Mono", "Fira Code", monospace;
+}
+.dark .markdown-body code {
+  background: rgba(255, 255, 255, 0.1);
+}
+.markdown-body pre {
+  margin: 0.4em 0;
+  padding: 0.6em 0.8em;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.06);
+  overflow-x: auto;
+}
+.dark .markdown-body pre {
+  background: rgba(255, 255, 255, 0.08);
+}
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+}
+.markdown-body ul, .markdown-body ol {
+  margin: 0.25em 0;
+  padding-left: 1.5em;
+}
+.markdown-body li {
+  margin: 0.1em 0;
+}
+.markdown-body blockquote {
+  margin: 0.3em 0;
+  padding: 0.2em 0.8em;
+  border-left: 3px solid var(--primary);
+  color: var(--muted-foreground);
+}
+.markdown-body a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.markdown-body table {
+  border-collapse: collapse;
+  margin: 0.3em 0;
+  font-size: 0.9em;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.3em 0.6em;
+}
+.dark .markdown-body th,
+.dark .markdown-body td {
+  border-color: var(--popover-border);
+}
+.markdown-body th {
+  background: var(--muted);
+  font-weight: 600;
+}
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0.5em 0;
+}
+.dark .markdown-body hr {
+  border-top-color: var(--popover-border);
+}
+.markdown-body img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* Streaming cursor — inline with last block element */
+.markdown-body.streaming:not(.stream-waiting) > :last-child::after {
+  content: "▍";
+  animation: cursor-blink 1s step-end infinite;
+  color: var(--foreground);
+}
+.stream-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 32px;
+  height: 1.6em;
+}
+.stream-thinking span {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.35;
+  animation: stream-thinking-pulse 1.2s ease-in-out infinite;
+}
+.stream-thinking span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.stream-thinking span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+@keyframes stream-thinking-pulse {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  40% {
+    transform: translateY(-3px);
+    opacity: 0.85;
+  }
+}
+
+/* Popover shadow — visible on dark backgrounds */
+.shadow-popover {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+}
+.dark .shadow-popover {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--popover-border);
+}
+
+/* ── Adaptive Card theme overrides ── */
+.ac-adaptiveCard {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  font-family: inherit !important;
+}
+
+.ac-textBlock,
+.ac-richTextBlock {
+  color: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+.ac-textBlock {
+  word-break: break-word !important;
+}
+
+.ac-container {
+  padding: 0 !important;
+}
+
+.ac-pushButton {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 6px 16px !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  transition: opacity 0.15s !important;
+}
+
+.ac-pushButton:hover {
+  opacity: 0.85 !important;
+}
+
+.ac-pushButton:active {
+  opacity: 0.7 !important;
+}
+
+.ac-actionSet {
+  margin-top: 8px !important;
+}
+
+/* Input fields — use background color for contrast against bubble */
+.ac-inputText,
+.ac-inputNumber,
+.ac-inputDate,
+.ac-inputTime {
+  background: var(--background) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 6px !important;
+  color: var(--foreground) !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  outline: none !important;
+  transition: border-color 0.15s, box-shadow 0.15s !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.ac-inputText:focus,
+.ac-inputNumber:focus,
+.ac-inputDate:focus,
+.ac-inputTime:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(118, 56, 230, 0.15) !important;
+}
+
+.ac-inputText::placeholder {
+  color: var(--muted-foreground) !important;
+  opacity: 0.7 !important;
+}
+
+.ac-inputChoiceSet {
+  color: var(--foreground) !important;
+}
+
+.ac-image {
+  border-radius: 8px !important;
+}
+
+.ac-factSet {
+  font-size: 13px !important;
+}
+
+.ac-factSet .ac-factTitle {
+  color: var(--muted-foreground) !important;
+  font-weight: 500 !important;
+}
+
+.ac-factSet .ac-factValue {
+  color: inherit !important;
+}
+
+.ac-columnSet {
+  gap: 8px !important;
+}
+
+.ac-separator {
+  border-color: var(--border) !important;
+  margin: 6px 0 !important;
+}
+
+.ac-inputSet {
+  margin: 4px 0 !important;
+  gap: 4px !important;
+}
+
+/* ── Login Page ── */
+
+/* Light mode */
+.login-page {
+  --login-primary: var(--primary);
+  --login-primary-hover: #6428CC;
+  --login-primary-pressed: #5120A8;
+  --login-primary-light: rgba(118, 56, 230, 0.06);
+  --login-brand-from: #F4EEFF;
+  --login-brand-via: #EBE1FE;
+  --login-brand-to: #F8F5FF;
+  --login-card-bg: #FDFBFF;
+  --login-right-bg: #F4F1FA;
+  --login-border: #DCE3EE;
+  --login-input-border: #E2E9F2;
+  --login-input-bg: #F4F7FC;
+  --login-text: #0F172A;
+  --login-text-muted: #64748B;
+  --login-text-placeholder: #A8B5C4;
+  --login-btn-disabled-bg: #D4DBE8;
+  --login-btn-disabled-text: #94A3B8;
+  --login-shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.015), 0 2px 6px rgba(118, 56, 230, 0.03), 0 16px 48px rgba(0, 0, 0, 0.035);
+  --login-shadow-logo: 0 2px 16px rgba(118, 56, 230, 0.07);
+}
+
+/* Dark mode */
+.dark .login-page {
+  --login-primary: var(--primary);
+  --login-primary-hover: #CDB7FF;
+  --login-primary-pressed: #AE8BF8;
+  --login-primary-light: rgba(185, 155, 255, 0.08);
+  --login-brand-from: #100D18;
+  --login-brand-via: #181123;
+  --login-brand-to: #1C152B;
+  --login-card-bg: #211A2E;
+  --login-right-bg: #100D18;
+  --login-border: #372B4A;
+  --login-input-border: #342842;
+  --login-input-bg: #1C152B;
+  --login-text: #F1F5F9;
+  --login-text-muted: #8899B0;
+  --login-text-placeholder: #4E607A;
+  --login-btn-disabled-bg: #1C2A3E;
+  --login-btn-disabled-text: #4E607A;
+  --login-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.03), 0 2px 6px rgba(0, 0, 0, 0.2), 0 16px 48px rgba(0, 0, 0, 0.15);
+  --login-shadow-logo: 0 2px 16px rgba(185, 155, 255, 0.08);
+}
+
+/* ── Left brand panel ── */
+
+.login-brand {
+  background:
+    radial-gradient(ellipse at 20% 65%, color-mix(in srgb, var(--login-primary) 8%, transparent) 0%, transparent 48%),
+    radial-gradient(ellipse at 55% 38%, color-mix(in srgb, var(--login-primary) 5%, transparent) 0%, transparent 35%),
+    radial-gradient(ellipse at 75% 80%, color-mix(in srgb, var(--login-primary) 6%, transparent) 0%, transparent 42%),
+    linear-gradient(165deg, var(--login-brand-from), var(--login-brand-via) 50%, var(--login-brand-to));
+}
+
+/* CSS gradient nodes */
+.login-brand-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 68%, color-mix(in srgb, var(--login-primary) 14%, transparent) 2.5px, transparent 2.5px),
+    radial-gradient(circle at 28% 80%, color-mix(in srgb, var(--login-primary) 10%, transparent) 2px, transparent 2px),
+    radial-gradient(circle at 42% 64%, color-mix(in srgb, var(--login-primary) 12%, transparent) 2px, transparent 2px),
+    radial-gradient(circle at 65% 70%, color-mix(in srgb, var(--login-primary) 9%, transparent) 2px, transparent 2px),
+    radial-gradient(circle at 80% 78%, color-mix(in srgb, var(--login-primary) 7%, transparent) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 8% 86%, color-mix(in srgb, var(--login-primary) 6%, transparent) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 50% 86%, color-mix(in srgb, var(--login-primary) 8%, transparent) 2px, transparent 2px),
+    radial-gradient(circle at 90% 84%, color-mix(in srgb, var(--login-primary) 5%, transparent) 1.5px, transparent 1.5px);
+}
+
+/* SVG network overlay */
+.login-brand-net {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.dark .login-brand-net {
+  opacity: 0.7;
+}
+
+/* Logo container */
+.login-logo-wrap {
+  border-radius: 23%;
+  box-shadow: var(--login-shadow-logo);
+}
+
+/* ── Right login panel ── */
+
+.login-right {
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--login-brand-from) 45%, var(--login-right-bg)) 0%, var(--login-right-bg) 10%),
+    var(--login-right-bg);
+}
+
+/* Login card */
+.login-card {
+  width: 430px;
+  padding: 28px 34px;
+  background: var(--login-card-bg);
+  border-radius: 20px;
+  border: 1px solid var(--login-border);
+  box-shadow: var(--login-shadow-card);
+}
+
+/* ── Form inputs ── */
+
+.login-input {
+  height: 46px;
+  background: var(--login-input-bg);
+  border: 1px solid var(--login-input-border);
+  border-radius: 14px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--login-text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  box-sizing: border-box;
+}
+
+.login-input::placeholder {
+  color: var(--login-text-placeholder);
+}
+
+.login-input:focus {
+  border-color: var(--login-primary);
+  box-shadow: 0 0 0 3px var(--login-primary-light);
+}
+
+/* Verification code */
+.login-code-input {
+  width: 100%;
+  height: 50px;
+  background: var(--login-input-bg);
+  border: 1px solid var(--login-input-border);
+  border-radius: 14px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--login-text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login-code-input:focus {
+  border-color: var(--login-primary);
+  box-shadow: 0 0 0 3px var(--login-primary-light);
+}
+
+/* ── Login button ── */
+
+.login-btn {
+  width: 100%;
+  height: 50px;
+  background: var(--login-primary);
+  color: var(--primary-foreground);
+  border: none;
+  border-radius: 16px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.login-btn:hover:not(:disabled) {
+  background: var(--login-primary-hover);
+}
+
+.login-btn:active:not(:disabled) {
+  background: var(--login-primary-pressed);
+}
+
+.login-btn:disabled {
+  background: var(--login-btn-disabled-bg);
+  color: var(--login-btn-disabled-text);
+  cursor: not-allowed;
+}
+
+/* ── Login tabs ── */
+
+.login-tabs {
+  display: flex;
+  border-bottom: 1px solid color-mix(in srgb, var(--login-border) 45%, transparent);
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.login-tab {
+  flex: 1;
+  padding: 8px 0;
+  text-align: center;
+  background: none;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  outline: none;
+  color: var(--login-text-muted);
+}
+
+.login-tab-active {
+  border-bottom-color: var(--login-primary);
+  color: var(--login-primary);
+  font-weight: 500;
+}
+
+.login-tab-inactive:hover {
+  color: var(--login-text);
+}
+
+/* ── Chat empty state ── */
+
+.chat-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: var(--background);
+  padding-bottom: 8vh;
+}
+
+.chat-empty-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--primary) 3%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 35% 36%, color-mix(in srgb, var(--primary) 4%, transparent) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 62% 40%, color-mix(in srgb, var(--primary) 3%, transparent) 1px, transparent 1px),
+    radial-gradient(circle at 48% 52%, color-mix(in srgb, var(--primary) 3%, transparent) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 55% 32%, color-mix(in srgb, var(--primary) 2.5%, transparent) 1px, transparent 1px);
+}
+
+.chat-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.chat-empty-title {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.chat-empty-sub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  opacity: 0.65;
+}

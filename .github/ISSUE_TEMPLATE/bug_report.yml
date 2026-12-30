@@ -1,0 +1,41 @@
+name: 问题报告
+description: 报告可复现的 Desktop 问题
+body:
+  - type: markdown
+    attributes:
+      value: "此表单内容将公开。安全问题请按仓库根目录的 SECURITY.md 私下报告。不要上传应用数据目录、SQLite 文件、会话数据、更新源和开发者工具截图。"
+  - type: input
+    id: environment
+    attributes:
+      label: "版本和环境"
+      description: "请注明项目版本或提交、操作系统和相关工具版本。"
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: "涉及范围"
+      description: "请注明操作系统、窗口类型、主进程或渲染进程。"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "最小复现步骤"
+      description: "从干净环境开始，使用虚构数据。"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "预期结果"
+      description: "你预期看到什么？"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: "实际结果"
+      description: "请仅附经过脱敏的必要输出。"
+    validations:
+      required: true

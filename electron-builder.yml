@@ -1,0 +1,74 @@
+appId: io.github.kerynex.desktop
+afterExtract: ./scripts/runtime-notices.cjs
+productName: Kerynex
+directories:
+  buildResources: build
+files:
+  - 'out/main/**'
+  - 'out/preload/**'
+  - 'out/renderer/**'
+  - '!**/*.map'
+  - '!**/.env*'
+  - '!**/*.local.*'
+  - '!**/*.{tsbuildinfo,log,pem,key,p12,pfx,jks,keystore,sqlite,db}'
+asarUnpack:
+  - '**/*.node'
+extraResources:
+  - from: third-party
+    to: third-party
+  - from: build/icon.ico
+    to: build/icon.ico
+  - from: build/icon.png
+    to: build/icon.png
+  - from: build/trayTemplate.png
+    to: build/trayTemplate.png
+  - from: build/trayTemplate@2x.png
+    to: build/trayTemplate@2x.png
+mac:
+  artifactName: ${name}-${version}-${arch}.${ext}
+  icon: build/icon.icns
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
+dmg:
+  artifactName: ${name}-${version}-${arch}.${ext}
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
+win:
+  artifactName: ${name}-Setup-${version}.${ext}
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Kerynex
+  artifactName: ${name}-Setup-${version}.${ext}
+  multiLanguageInstaller: true
+  installerLanguages:
+    - en_US
+    - zh_CN
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
