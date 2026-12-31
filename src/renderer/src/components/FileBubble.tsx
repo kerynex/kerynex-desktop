@@ -3,6 +3,7 @@ import { FileIcon, Download, FolderOpen, FolderDown, RotateCcw, Loader2 } from '
 import { fromBinary } from '@bufbuild/protobuf'
 import { MessageBodySchema } from '@gen/shared/v1/message_pb'
 import { t as translate } from '@/lib/i18n'
+import { emojiText } from '@/lib/emoji'
 import {
   getDownloadURL,
   downloadFileAsBytes,
@@ -267,7 +268,7 @@ export default function FileBubble({ msg, isSelf, onContextMenu }: FileBubblePro
         </div>
         <div className="flex-1 min-w-0">
           <div className="text-sm font-medium truncate" title={filename}>
-            {filename}
+            {emojiText(filename)}
           </div>
           <div className="text-xs text-[var(--muted-foreground)] mt-0.5">
             {sizeBytes > 0 ? formatFileSize(sizeBytes) : ''}

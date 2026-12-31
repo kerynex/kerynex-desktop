@@ -1,5 +1,6 @@
 import { type MouseEvent, type ReactNode } from 'react'
 import { MessageEntityType, type MessageEntity } from '@gen/shared/v1/message_pb'
+import { emojiNodes, emojiText } from '@/lib/emoji'
 
 interface RichTextProps {
   text: string
@@ -8,7 +9,7 @@ interface RichTextProps {
 }
 
 export default function RichText({ text, entities, onMentionClick }: RichTextProps) {
-  if (entities.length === 0) return <>{text}</>
+  if (entities.length === 0) return <>{emojiText(text)}</>
 
   const sorted = [...entities].sort((a, b) => a.offset - b.offset)
   const parts: ReactNode[] = []
@@ -61,5 +62,6 @@ export default function RichText({ text, entities, onMentionClick }: RichTextPro
     parts.push(text.slice(cursor))
   }
 
-  return <>{parts}</>
+  // Keep the original UTF-16 offsets intact until mentions and links have been resolved.
+  return <>{emojiNodes(parts)}</>
 }

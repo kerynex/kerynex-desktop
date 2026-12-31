@@ -17,3 +17,6 @@ The repository license is in connect-es-LICENSE.txt.
 
 See BUNDLED-NOTICES.txt for additional JavaScript, CSS and helper notices.
 Modules packaged separately retain their own license files inside app.asar.
+
+Google Noto Emoji v2.048 and emoji-datasource-google 16.0.0
+The 64 × 64 PNGs and Unicode index are bundled locally. See emoji.txt for notices.

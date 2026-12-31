@@ -1,6 +1,7 @@
 import { useRef, useEffect, useMemo, type MouseEventHandler } from 'react'
 import { AdaptiveCard, SubmitAction, OpenUrlAction, type Action } from 'adaptivecards'
 import { getCardContent } from '@/lib/card-utils'
+import { emojiText } from '@/lib/emoji'
 import { useCardAction } from '@/hooks/useCardAction'
 import { sanitizeCardPayload } from '@/lib/sanitize'
 import { logger } from '@/lib/logger'
@@ -87,7 +88,7 @@ export default function CardBubble({ msg, isSelf, agentUserId, onContextMenu }: 
   if (fallback !== null) {
     return (
       <div className={bubbleClass} onContextMenu={onContextMenu}>
-        {fallback}
+        {emojiText(fallback)}
       </div>
     )
   }

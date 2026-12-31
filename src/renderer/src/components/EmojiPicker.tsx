@@ -3,7 +3,10 @@ import { Smile } from 'lucide-react'
 import EmojiPicker, { Theme } from 'emoji-picker-react'
 import { FloatingPortal } from '@floating-ui/react'
 import { useFloatingPopover } from '@/hooks/useFloatingPopover'
+import { emojiURL } from '@/lib/emoji'
 import { t as translate } from '@/lib/i18n'
+
+const pickerStyle = { '--epr-emoji-size': '32px' } as React.CSSProperties
 
 interface EmojiPickerProps {
   onSelect: (emoji: string) => void
@@ -69,6 +72,8 @@ export default function EmojiPickerWrapper({ onSelect, inputRef }: EmojiPickerPr
             }}
           >
             <EmojiPicker
+              getEmojiUrl={emojiURL}
+              style={pickerStyle}
               onEmojiClick={(emojiObject) => {
                 onSelect(emojiObject.emoji)
                 setOpen(false)

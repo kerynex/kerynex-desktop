@@ -7,6 +7,7 @@ import { useClientConfigStore } from '@/lib/stores/client-config-store'
 import { useAuthStore } from '@/lib/stores/auth-store'
 import { useMessageStore, type MessageItem } from '@/lib/stores/message-store'
 import { messageClient } from '@/lib/network/rpc-client'
+import { emojiText } from '@/lib/emoji'
 import { t } from '@/lib/i18n'
 import Avatar from './Avatar'
 
@@ -149,11 +150,12 @@ export default function MessageReactions({ msg }: { msg: MessageItem }) {
             <button
               type="button"
               className="px-2 py-1 rounded-full"
+              aria-label={`${emoji} ${count}`}
               aria-pressed={selected.has(emoji)}
               disabled={!!pending}
               onClick={() => (config?.enabled ? void toggle(emoji) : showPeople(emoji))}
             >
-              {emoji} {count}
+              {emojiText(emoji)} {count}
             </button>
             <button
               type="button"
@@ -185,7 +187,7 @@ export default function MessageReactions({ msg }: { msg: MessageItem }) {
         className="m-auto rounded-2xl p-5 w-80 max-h-[70vh] bg-[var(--background)] text-[var(--foreground)] shadow-xl backdrop:bg-black/30"
       >
         <div className="flex justify-between items-center mb-4">
-          <h2>{details ? `${details} · ${t('reaction.people')}` : t('reaction.add')}</h2>
+          <h2>{details ? emojiText(`${details} · ${t('reaction.people')}`) : t('reaction.add')}</h2>
           <button type="button" onClick={close} aria-label={t('common.close')}>
             ×
           </button>
@@ -196,11 +198,12 @@ export default function MessageReactions({ msg }: { msg: MessageItem }) {
               <button
                 type="button"
                 key={emoji}
+                aria-label={emoji}
                 aria-pressed={selected.has(emoji)}
                 className={`text-2xl p-2 rounded-lg ${selected.has(emoji) ? 'bg-blue-500/20' : 'hover:bg-[var(--muted)]'}`}
                 onClick={() => void toggle(emoji)}
               >
-                {emoji}
+                {emojiText(emoji)}
               </button>
             ))}
           </div>
@@ -210,7 +213,7 @@ export default function MessageReactions({ msg }: { msg: MessageItem }) {
             {users.map((user) => (
               <div key={user.userId} className="flex items-center gap-2">
                 <Avatar userId={user.userId} nickname={user.nickname} avatarUrl={user.avatarUrl} />
-                <span>{user.nickname || user.username || user.userId}</span>
+                <span>{emojiText(user.nickname || user.username || String(user.userId))}</span>
               </div>
             ))}
             {loading ? (

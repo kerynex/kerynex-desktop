@@ -13,6 +13,7 @@ import { formatUnreadBadge } from '@/lib/unread-utils'
 import { ConversationType } from '@gen/shared/v1/conversation_pb'
 import { AccountType } from '@gen/shared/v1/user_pb'
 import { useI18n } from '@/lib/i18n'
+import { emojiText } from '@/lib/emoji'
 
 function formatTime(ts: number | null, yesterday: string): string {
   if (!ts) return ''
@@ -169,14 +170,18 @@ export default function ConversationList() {
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1">
-                  <span className="text-sm font-medium truncate">{display.name}</span>
+                  <span className="text-sm font-medium truncate">
+                    {emojiText(display.name)}
+                  </span>
                   {conv.is_muted ? <VolumeX size={12} className="text-[var(--muted-foreground)] shrink-0" /> : null}
                 </div>
                 <div className="text-xs text-[var(--muted-foreground)] truncate mt-0.5">
                   {conv.draft ? (
-                    <span><span className="text-red-500">{t('message.draft')}</span> {conv.draft}</span>
+                    <span>
+                      <span className="text-red-500">{t('message.draft')}</span> {emojiText(conv.draft)}
+                    </span>
                   ) : conv.last_message_content ? (
-                    <span>{conv.last_message_content}</span>
+                    <span>{emojiText(conv.last_message_content)}</span>
                   ) : null}
                 </div>
               </div>
