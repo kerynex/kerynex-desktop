@@ -1,7 +1,9 @@
+import Safety from '@/components/Safety'
 import ServiceNotices from '@/components/ServiceNotices'
 import { useEffect, useState } from 'react'
 import appIcon from '@/assets/kerynex.svg'
 import {
+  ShieldCheck,
   Ban,
   MonitorSmartphone,
   Bell,
@@ -27,7 +29,7 @@ import ServiceConfigEditor from '@/components/ServiceConfigEditor'
 
 import DevicesSection from './DevicesSection'
 
-type Section = 'devices' | 'notification' | 'blocked' | 'language' | 'server' | 'debug' | 'about'
+type Section = 'safety' | 'devices' | 'notification' | 'blocked' | 'language' | 'server' | 'debug' | 'about'
 
 export default function Settings() {
   const { t } = useI18n()
@@ -36,6 +38,7 @@ export default function Settings() {
   const navItems = [
     { icon: Bell, label: t('settings.notifications'), section: 'notification' as Section },
     { icon: MonitorSmartphone, label: t('settings.devices'), section: 'devices' as Section },
+    { icon: ShieldCheck, label: t('safety'), section: 'safety' as Section },
     { icon: Ban, label: t('settings.blocked'), section: 'blocked' as Section },
     { icon: Languages, label: t('language.label'), section: 'language' as Section },
     { icon: ServerCog, label: t('serverConfig.nav'), section: 'server' as Section },
@@ -68,6 +71,7 @@ export default function Settings() {
 
       <main className="flex-1 overflow-y-auto bg-[var(--background)] p-6">
         {section === 'notification' && <NotificationSection />}
+        {section === 'safety' && <Safety />}
         {section === 'devices' && <DevicesSection />}
         {section === 'blocked' && <BlockedUsersSection />}
         {section === 'language' && <LanguageSection />}

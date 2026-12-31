@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { MessagesSquare, Copy, Reply, Undo2, Pencil, Trash2 } from 'lucide-react'
+import { ShieldCheck, MessagesSquare, Copy, Reply, Undo2, Pencil, Trash2 } from 'lucide-react'
 import { FloatingPortal } from '@floating-ui/react'
 import { useFloatingPopover } from '@/hooks/useFloatingPopover'
 import type { MessageItem } from '@/lib/stores/message-store'
 import { t as translate } from '@/lib/i18n'
 
 export interface ContextMenuAction {
+  onSafety?: (msg: MessageItem) => void
   onCopy: (msg: MessageItem) => void
   onThread: (msg: MessageItem) => void
   onReply: (msg: MessageItem) => void
@@ -62,6 +63,7 @@ export default function MessageContextMenu({ msg, isSelf, position, actions, pen
     { icon: Reply, label: translate('reply'), show: true, action: () => actions.onReply(msg), disabled: pending },
     { icon: Pencil, label: translate('edit'), show: canEdit, action: () => actions.onEdit(msg), disabled: pending },
     { icon: Undo2, label: pending ? translate('recalling') : translate('recall'), show: canRecall, action: () => actions.onRecall(msg), disabled: pending },
+    { icon: ShieldCheck, label: translate(isSelf ? 'grant_agent' : 'report_message'), show: !!actions.onSafety && msg.sender_id>0, action: () => actions.onSafety?.(msg), disabled: pending },
     { icon: Trash2, label: pending ? translate('deleting') : translate('delete'), show: true, action: () => actions.onDelete(msg), danger: true, disabled: pending },
   ].filter((i) => i.show)
 

@@ -1,4 +1,5 @@
 import { attachmentBody } from '@/lib/attachment-body'
+import { MessageSafety } from '@/components/Safety'
 import ThreadPanel from '@/components/ThreadPanel'
 import { historyPage, mergeHistory } from '@/lib/history-page'
 import { isGroupConversation } from '@/lib/conversation-utils'
@@ -550,6 +551,7 @@ export default function Chat() {
     isSelf: boolean
     pos: { x: number; y: number }
   } | null>(null)
+  const [safetyTarget,setSafetyTarget] = useState<MessageItem | null>(null)
   const [replyTo, setReplyTo] = useState<MessageItem | null>(null)
   const [editingMsg, setEditingMsg] = useState<MessageItem | null>(null)
   const [editingSaving, setEditingSaving] = useState(false)
@@ -574,6 +576,7 @@ export default function Chat() {
 
   useEffect(() => {
     setShowDetail(false)
+    setSafetyTarget(null)
     setThread(null)
     setReplyTo(null)
     setEditingMsg(null)
@@ -1692,6 +1695,7 @@ export default function Chat() {
   }
 
   const contextMenuActions: ContextMenuAction = {
+    onSafety: setSafetyTarget,
     onCopy: (msg) => {
       if (msg.content) navigator.clipboard.writeText(msg.content)
     },
@@ -2461,6 +2465,7 @@ export default function Chat() {
           onContextMenu={(e, msg) => handleContextMenu(e, msg, msg.sender_id === myId)}
         />
       )}
+      {safetyTarget && safetyTarget.conversation_id===selectedId && <MessageSafety msg={safetyTarget} own={safetyTarget.sender_id===myId} onClose={()=>setSafetyTarget(null)}/>}
       {showDetail && <ChatDetailPanel onClose={() => setShowDetail(false)} />}
       {contextMenu && (
         <MessageContextMenu
