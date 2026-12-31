@@ -1,4 +1,5 @@
 import { attachmentBody } from '@/lib/attachment-body'
+import ThreadPanel from '@/components/ThreadPanel'
 import { historyPage, mergeHistory } from '@/lib/history-page'
 import { isGroupConversation } from '@/lib/conversation-utils'
 import { useClientConfigStore } from '@/lib/stores/client-config-store'
@@ -210,7 +211,8 @@ async function reconcileLocalMessageAfterSend(
   conversationId: string,
   serverMsgId: string,
   serverCreatedAt: number,
-  sentBody: MessageBody
+  sentBody: MessageBody,
+  threadRootId?: bigint
 ): Promise<void> {
   const msgStore = useMessageStore.getState()
   const localMessage = msgStore.localMessages.find(
@@ -241,6 +243,7 @@ async function reconcileLocalMessageAfterSend(
     },
     {
       messageId: serverMsgId,
+      threadRootId: threadRootId?.toString() ?? null,
       body: toBinary(MessageBodySchema, sentBody),
       createdAt: serverCreatedAt,
       senderId
@@ -478,6 +481,7 @@ function localMessageToMessageItem(
     content: serverMessage?.content ?? lm.content,
     body: serverMessage?.body ?? lm.body,
     reply_to_message_id: serverMessage?.reply_to_message_id ?? lm.reply_to_message_id,
+    thread_root_id: serverMessage?.thread_root_id,
     reply_context: serverMessage?.reply_context ?? null,
     edited: serverMessage?.edited ?? null,
     updated_at: serverMessage?.updated_at ?? null,
@@ -510,6 +514,22 @@ export default function Chat() {
   }
   const [input, setInput] = useState('')
   const [searchChat, setSearchChat] = useState<string | null>(null)
+  const visibilityRevision = useMessageStore((s) => s.visibilityRevision)
+  const [thread, setThread] = useState<{
+    conversation: string
+    root: string
+    target: string
+  } | null>(null)
+  const openThread = (msg: MessageItem, target = msg.message_id) => {
+    setShowDetail(false)
+    setThread({
+      conversation: msg.conversation_id,
+      root: msg.thread_root_id || msg.message_id,
+      target
+    })
+  }
+  const readingAnchor = useRef<string | null>(null)
+  const followNewest = useRef(true)
   const [showDetail, setShowDetail] = useState(false)
   const [pendingImage, setPendingImage] = useState<{
     name: string
@@ -554,6 +574,9 @@ export default function Chat() {
 
   useEffect(() => {
     setShowDetail(false)
+    setThread(null)
+    setReplyTo(null)
+    setEditingMsg(null)
     setSearchChat(null)
     setContextMenu(null)
     setLocalContextMenu(null)
@@ -589,14 +612,38 @@ export default function Chat() {
       .getState()
       .conversations.find((c) => c.conversation_id === selectedId)
 
+    const lastRead = currentConv?.last_read_message_id
+    readingAnchor.current =
+      lastRead &&
+      currentConv?.last_message_id &&
+      BigInt(lastRead) < BigInt(currentConv.last_message_id)
+        ? lastRead
+        : null
+    followNewest.current = !readingAnchor.current
+
     // Replace the temporary cache snapshot, keeping any live updates received while paging.
+    const entryAnchor = readingAnchor.current
     const preview = new Set<MessageItem>()
     void historyPage(selectedId, undefined, active, 50, (cached) => {
       for (const row of cached) preview.add(row)
       useMessageStore.setState((state) => ({ messages: mergeHistory(cached, state.messages) }))
     })
-      .then(({ rows, hasMore }) => {
+      .then(async (result) => {
         if (!active()) return
+        let { rows, hasMore } = result
+        // Bridge the unread window without blocking the initial cache paint.
+        // Keep very large backlogs bounded and leave earlier pages scrollable.
+        for (let page = 1; page < 10 && entryAnchor && hasMore && rows.length; page++) {
+          const before = rows[0].message_id
+          if (BigInt(before) <= BigInt(entryAnchor) + 1n || !active()) break
+          const older = await historyPage(selectedId, before, active)
+          if (!active()) return
+          if (!older.rows.length || BigInt(older.rows[0].message_id) >= BigInt(before)) break
+          rows = mergeHistory(older.rows, rows)
+          hasMore = older.hasMore
+        }
+        if (!active()) return
+        historyRequest.current = null
         useMessageStore.setState((state) => ({
           messages: mergeHistory(
             rows,
@@ -604,7 +651,6 @@ export default function Chat() {
           ),
           hasMore
         }))
-        historyRequest.current = null
       })
       .catch(() => {
         if (active()) historyRequest.current = null
@@ -614,23 +660,6 @@ export default function Chat() {
       if (useConversationStore.getState().selectedId !== selectedId) return
       for (const lm of lms as LocalMessageItem[]) msgStore.addLocalMessage(lm)
     })
-
-    // Mark as read (skip if already fully read)
-    if (
-      currentConv?.last_message_id &&
-      currentConv.last_message_id !== currentConv.last_read_message_id
-    ) {
-      void markConversationReadLocally(selectedId, currentConv.last_message_id)
-      runBackgroundRpcWithRetry(`ConversationService.MarkAsRead(${selectedId})`, (options) =>
-        conversationClient.markAsRead(
-          {
-            conversationId: BigInt(selectedId),
-            upToMessageId: BigInt(currentConv.last_message_id!)
-          },
-          options
-        )
-      ).catch(() => {})
-    }
 
     // Refresh group info if stale (>1 hour) or missing
     if (currentConv?.conversation_type === ConversationType.GROUP) {
@@ -648,7 +677,11 @@ export default function Chat() {
 
   useEffect(() => {
     if (!selectedId || !conv?.last_message_id) return
-    if (conv.last_read_message_id === conv.last_message_id) return
+    if (
+      conv.last_read_message_id &&
+      BigInt(conv.last_read_message_id) >= BigInt(conv.last_message_id)
+    )
+      return
 
     void markConversationReadLocally(selectedId, conv.last_message_id)
     runBackgroundRpcWithRetry(`ConversationService.MarkAsRead(${selectedId})`, (options) =>
@@ -783,17 +816,25 @@ export default function Chat() {
       listRef.current.scrollTop = anchor.top + listRef.current.scrollHeight - anchor.height
       return
     }
-    const scrollToBottom = () => {
-      if (listRef.current) {
-        listRef.current.scrollTop = listRef.current.scrollHeight
+    const old = readingAnchor.current
+    if (old && messages.length) {
+      if (historyRequest.current && BigInt(messages[0].message_id) > BigInt(old) + 1n) return
+      const row = messages.find(
+        (m) => m.conversation_id === selectedId && BigInt(m.message_id) > BigInt(old)
+      )
+      if (row) {
+        const target = contentRef.current?.querySelector<HTMLElement>(
+          `[data-history-id="${CSS.escape(row.message_id)}"]`
+        )
+        if (target) {
+          target.scrollIntoView({ block: 'start' })
+          readingAnchor.current = null
+        }
       }
+      return
     }
-    requestAnimationFrame(() => {
-      scrollToBottom()
-      // Second frame catches images that start loading after first paint
-      requestAnimationFrame(scrollToBottom)
-    })
-  }, [messages, localMessages])
+    if (followNewest.current) listRef.current.scrollTop = listRef.current.scrollHeight
+  }, [selectedId, messages, localMessages])
 
   // Re-scroll when content height changes (lazy-loaded cards, async images, etc.)
   useEffect(() => {
@@ -801,7 +842,7 @@ export default function Chat() {
     const scrollEl = listRef.current
     if (!content || !scrollEl) return
     const observer = new ResizeObserver(() => {
-      if (scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 100) {
+      if (followNewest.current) {
         scrollEl.scrollTop = scrollEl.scrollHeight
       }
     })
@@ -812,6 +853,7 @@ export default function Chat() {
   // Load more on scroll to top
   const handleScroll = useCallback(() => {
     const list = listRef.current
+    if (list) followNewest.current = list.scrollHeight - list.scrollTop - list.clientHeight < 64
     if (
       !list ||
       !selectedId ||
@@ -841,12 +883,14 @@ export default function Chat() {
       })
   }, [selectedId, hasMore, messages])
 
-  const sendMessage = async () => {
-    const text = input.trim()
+  const sendMessage = async (inThread?: { text: string; parent: MessageItem }) => {
+    const text = (inThread?.text ?? input).trim()
+    const replyRef = inThread?.parent ?? replyTo
+    if (replyRef && replyRef.conversation_id !== selectedId) return
     if (!text || !selectedId) return
 
     // Edit mode: update existing message
-    if (editingMsg) {
+    if (!inThread && editingMsg) {
       if (editingSaving) return
       const newBody = create(MessageBodySchema, {
         type: MessageType.TEXT,
@@ -895,7 +939,7 @@ export default function Chat() {
     // Build mention entities — recalculate offsets by scanning the final text
     const mentionEntities: ReturnType<typeof create<typeof MessageEntitySchema>>[] = []
     const usedOffsets = new Set<number>()
-    for (const m of mentions) {
+    for (const m of inThread ? [] : mentions) {
       let searchFrom = 0
       while (true) {
         const idx = text.indexOf(m.label, searchFrom)
@@ -934,8 +978,7 @@ export default function Chat() {
 
     const entities = [...mentionEntities, ...urlEntities]
 
-    const markdown =
-      !replyTo && !mentionEntities.length && text.startsWith('/md ') && text.slice(4).trim()
+    const markdown = !mentionEntities.length && text.startsWith('/md ') && text.slice(4).trim()
     const body = markdown
       ? create(MessageBodySchema, {
           type: MessageType.MARKDOWN,
@@ -955,21 +998,23 @@ export default function Chat() {
       msg_type: body.type,
       content: markdown || text,
       body: bodyBytes,
-      reply_to_message_id: replyTo?.message_id ?? null,
+      reply_to_message_id: replyRef?.message_id ?? null,
       send_state: 0,
       created_at: Date.now()
     }
     useMessageStore.getState().addLocalMessage(localMsg)
     await window.api.db.localMessages.insert(toLocalMessageDbRecord(localMsg))
-    setInput('')
-    setMentions([])
-    setMentionActive(false)
-    if (inputRef.current) inputRef.current.style.height = 'auto'
-    const replyRef = replyTo
-    setReplyTo(null)
+    if (!inThread && useConversationStore.getState().selectedId === selectedId) {
+      followNewest.current = true
+      setInput('')
+      setMentions([])
+      setMentionActive(false)
+      if (inputRef.current) inputRef.current.style.height = 'auto'
+      setReplyTo(null)
 
-    // Clear draft
-    saveDraft(selectedId, null)
+      // Clear draft
+      saveDraft(selectedId, null)
+    }
 
     try {
       const res = await messageClient.sendMessage({
@@ -985,7 +1030,8 @@ export default function Chat() {
         selectedId,
         serverMsgId,
         Number(res.createdAt),
-        body
+        body,
+        res.threadRootId
       )
       logger.debug('Chat', `Message sent, id=${res.messageId}`)
     } catch (err) {
@@ -1029,6 +1075,7 @@ export default function Chat() {
         const res = await messageClient.sendMessage({
           clientMessageId: BigInt(lm.client_message_id),
           conversationId: BigInt(lm.conversation_id),
+          replyToMessageId: lm.reply_to_message_id ? BigInt(lm.reply_to_message_id) : undefined,
           body
         })
 
@@ -1069,7 +1116,8 @@ export default function Chat() {
           lm.conversation_id,
           serverMsgId,
           Number(res.createdAt),
-          body
+          body,
+          res.threadRootId
         )
       } catch {
         await markLocalMessageFailedUnlessSent(lm.client_message_id, lm.conversation_id)
@@ -1094,6 +1142,7 @@ export default function Chat() {
         const res = await messageClient.sendMessage({
           clientMessageId: BigInt(lm.client_message_id),
           conversationId: BigInt(lm.conversation_id),
+          replyToMessageId: lm.reply_to_message_id ? BigInt(lm.reply_to_message_id) : undefined,
           body
         })
 
@@ -1132,7 +1181,8 @@ export default function Chat() {
           lm.conversation_id,
           serverMsgId,
           Number(res.createdAt),
-          body
+          body,
+          res.threadRootId
         )
 
         setFileUploadProgress((prev) => {
@@ -1168,6 +1218,7 @@ export default function Chat() {
       const res = await messageClient.sendMessage({
         clientMessageId: BigInt(lm.client_message_id),
         conversationId: BigInt(lm.conversation_id),
+        replyToMessageId: lm.reply_to_message_id ? BigInt(lm.reply_to_message_id) : undefined,
         body
       })
       const serverMsgId = int64ToString(res.messageId)
@@ -1176,7 +1227,8 @@ export default function Chat() {
         lm.conversation_id,
         serverMsgId,
         Number(res.createdAt),
-        body
+        body,
+        res.threadRootId
       )
     } catch {
       await markLocalMessageFailedUnlessSent(lm.client_message_id, lm.conversation_id)
@@ -1220,8 +1272,11 @@ export default function Chat() {
     setPendingImage({ name, data: fileData, type })
   }
 
-  const sendImagePayload = async (imageFile: { name: string; data: Uint8Array; type: string }) => {
-    if (!selectedId) return
+  const sendImagePayload = async (
+    imageFile: { name: string; data: Uint8Array; type: string },
+    parent?: MessageItem
+  ) => {
+    if (!selectedId || selectedId !== useConversationStore.getState().selectedId) return
 
     // Create blob URL for local preview and read image dimensions
     const blob = new Blob([imageFile.data.buffer as ArrayBuffer], { type: imageFile.type })
@@ -1249,7 +1304,7 @@ export default function Chat() {
       msg_type: MessageType.IMAGE,
       content: translate('image'),
       body: new Uint8Array(),
-      reply_to_message_id: null,
+      reply_to_message_id: parent?.message_id ?? replyTo?.message_id ?? null,
       send_state: 0,
       created_at: Date.now(),
       localPreviewUrl: previewUrl,
@@ -1286,8 +1341,12 @@ export default function Chat() {
       const res = await messageClient.sendMessage({
         clientMessageId: BigInt(clientMsgId),
         conversationId: BigInt(selectedId),
+        replyToMessageId: localMsg.reply_to_message_id
+          ? BigInt(localMsg.reply_to_message_id)
+          : undefined,
         body
       })
+      if (!parent) setReplyTo((current) => (current === replyTo ? null : current))
 
       const serverMsgId = int64ToString(res.messageId)
 
@@ -1321,7 +1380,8 @@ export default function Chat() {
         selectedId,
         serverMsgId,
         Number(res.createdAt),
-        body
+        body,
+        res.threadRootId
       )
 
       logger.debug('Chat', `Image sent, id=${res.messageId}`)
@@ -1338,7 +1398,7 @@ export default function Chat() {
     await sendImagePayload(imageFile)
   }
 
-  const openFilePicker = async () => {
+  const openFilePicker = async (parent?: MessageItem) => {
     const result = await window.api.dialog.openFile({
       properties: ['openFile'],
       filters: [{ name: 'All Files', extensions: ['*'] }]
@@ -1347,6 +1407,7 @@ export default function Chat() {
     const filePath = result.filePaths[0]
     const name = filePath.split(/[\\/]/).pop() || 'file'
 
+    if (useConversationStore.getState().selectedId !== selectedId) return
     // If it's an image, route to image flow (need to read data)
     const imageType = getImageMimeType(name)
     if (imageType) {
@@ -1360,15 +1421,21 @@ export default function Chat() {
         return
       }
       const bytes = fileData
-      setPendingImage({ name, data: bytes, type: imageType })
+      if (parent) await sendImagePayload({ name, data: bytes, type: imageType }, parent)
+      else setPendingImage({ name, data: bytes, type: imageType })
       return
     }
 
     // For file messages, show message in UI first, then read and upload
-    await sendFileMessage(name, undefined, filePath)
+    await sendFileMessage(name, undefined, filePath, parent)
   }
 
-  const sendFileMessage = async (fileName: string, fileData?: Uint8Array, filePath?: string) => {
+  const sendFileMessage = async (
+    fileName: string,
+    fileData?: Uint8Array,
+    filePath?: string,
+    parent?: MessageItem
+  ) => {
     if (!selectedId) return
 
     const clientMsgId = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER).toString()
@@ -1379,7 +1446,7 @@ export default function Chat() {
       msg_type: MessageType.FILE,
       content: fileName,
       body: new Uint8Array(),
-      reply_to_message_id: null,
+      reply_to_message_id: parent?.message_id ?? replyTo?.message_id ?? null,
       send_state: 0,
       created_at: Date.now()
     }
@@ -1423,8 +1490,12 @@ export default function Chat() {
       const res = await messageClient.sendMessage({
         clientMessageId: BigInt(clientMsgId),
         conversationId: BigInt(selectedId),
+        replyToMessageId: localMsg.reply_to_message_id
+          ? BigInt(localMsg.reply_to_message_id)
+          : undefined,
         body
       })
+      if (!parent) setReplyTo((current) => (current === replyTo ? null : current))
 
       const serverMsgId = int64ToString(res.messageId)
 
@@ -1457,7 +1528,8 @@ export default function Chat() {
         selectedId,
         serverMsgId,
         Number(res.createdAt),
-        body
+        body,
+        res.threadRootId
       )
 
       logger.debug('Chat', `File sent, id=${res.messageId}`)
@@ -1623,6 +1695,7 @@ export default function Chat() {
     onCopy: (msg) => {
       if (msg.content) navigator.clipboard.writeText(msg.content)
     },
+    onThread: openThread,
     onReply: (msg) => {
       setReplyTo(msg)
       setEditingMsg(null)
@@ -1651,7 +1724,6 @@ export default function Chat() {
             })
           ),
           reply_context: null,
-          reply_to_message_id: null,
           edited: null
         }
         useMessageStore.getState().addMessage(recalledMsg)
@@ -1727,6 +1799,21 @@ export default function Chat() {
   }
 
   const myId = myProfile?.user_id || 0
+  const visibleById = useMemo(
+    () => new Map<string, MessageItem>(messages.map((m) => [m.message_id, m] as const)),
+    [messages]
+  )
+  const roots = useMemo(
+    () => new Set(messages.map((m) => m.thread_root_id).filter(Boolean)),
+    [messages]
+  )
+  const quoteFor = (row: MessageItem) => {
+    const id = row.reply_to_message_id!
+    const parent = visibleById.get(id)
+    if (!parent || parent.msg_type === MessageType.RECALLED)
+      return translate('thread_jump') + ' #' + id
+    return getUserDisplay(parent.sender_id).nickname + ' · ' + (parent.content || '#' + id)
+  }
   const timelineItems = useMemo<TimelineItem[]>(() => {
     const localForConversation = localMessages.filter((lm) => lm.conversation_id === selectedId)
     const localByClientId = new Map<string, LocalMessageItem>()
@@ -1857,7 +1944,10 @@ export default function Chat() {
               <Search size={16} />
             </button>
             <button
-              onClick={() => setShowDetail(true)}
+              onClick={() => {
+                setThread(null)
+                setShowDetail(true)
+              }}
               className={`p-2 rounded-lg transition-colors ${
                 showDetail
                   ? 'text-[var(--primary)] bg-[var(--primary)]/10'
@@ -2004,19 +2094,30 @@ export default function Chat() {
                             {emojiText(sender.nickname)}
                           </div>
                         )}
-                        {msg.reply_context &&
-                          (() => {
-                            try {
-                              const rc = JSON.parse(msg.reply_context)
-                              return (
-                                <div className="text-xs bg-[var(--muted)] rounded-lg px-2 py-1 mb-0.5 max-w-[65%] truncate">
-                                  {emojiText(`${rc.senderNickname ?? ''}: ${rc.contentPreview ?? ''}`)}
-                                </div>
+                        {msg.reply_to_message_id && (
+                          <button
+                            className="text-xs bg-[var(--muted)] rounded-lg px-2 py-1 mb-1 max-w-[75%] truncate hover:text-[var(--primary)]"
+                            onClick={() => {
+                              const id = msg.reply_to_message_id!
+                              const target = contentRef.current?.querySelector<HTMLElement>(
+                                `[data-history-id="${CSS.escape(id)}"]`
                               )
-                            } catch {
-                              return null
-                            }
-                          })()}
+                              if (target) {
+                                followNewest.current = false
+                                target.scrollIntoView({ block: 'center' })
+                                target.animate(
+                                  [
+                                    { backgroundColor: 'var(--muted)' },
+                                    { backgroundColor: 'transparent' }
+                                  ],
+                                  { duration: 1400 }
+                                )
+                              } else if (msg.thread_root_id) openThread(msg, id)
+                            }}
+                          >
+                            ↪ {emojiText(quoteFor(msg))}
+                          </button>
+                        )}
                         <MessageBubble
                           msg={msg}
                           isSelf={isSelf}
@@ -2033,6 +2134,15 @@ export default function Chat() {
                           onContextMenu={(e) => handleContextMenu(e, msg, isSelf)}
                         />
                         <MessageReactions msg={msg} />
+                        {(msg.thread_root_id || roots.has(msg.message_id)) && (
+                          <button
+                            onClick={() => openThread(msg)}
+                            className="inline-flex items-center gap-1 rounded-lg py-1 text-xs font-medium text-[var(--primary)] hover:underline"
+                          >
+                            <MessageSquare size={14} />
+                            {translate('view_thread')}
+                          </button>
+                        )}
                         <div
                           className={`relative text-[11px] text-[var(--muted-foreground)] mt-0.5 cursor-default group/time inline-flex ${isSelf ? 'self-end' : ''}`}
                         >
@@ -2293,7 +2403,7 @@ export default function Chat() {
                   )}
                   {mediaEnabled && (
                     <button
-                      onClick={openFilePicker}
+                      onClick={() => void openFilePicker()}
                       className="cursor-pointer p-1.5 rounded-lg hover:bg-[var(--muted)] transition-colors text-[var(--muted-foreground)]"
                       title={translate('send_file')}
                     >
@@ -2314,7 +2424,7 @@ export default function Chat() {
                 </div>
                 <div className="flex-1" />
                 <button
-                  onClick={sendMessage}
+                  onClick={() => void sendMessage()}
                   disabled={!input.trim() || editingSaving}
                   className={`p-1.5 rounded-lg transition-colors ${
                     input.trim() && !editingSaving
@@ -2339,6 +2449,18 @@ export default function Chat() {
         )}
       </div>
 
+      {thread && thread.conversation === selectedId && (
+        <ThreadPanel
+          key={selectedId + ':' + thread.root + ':' + visibilityRevision}
+          {...thread}
+          messages={messages}
+          readonly={!!conv.readonly}
+          onClose={() => setThread(null)}
+          onSend={(text, parent) => sendMessage({ text, parent })}
+          onAttach={mediaEnabled ? (parent) => void openFilePicker(parent) : undefined}
+          onContextMenu={(e, msg) => handleContextMenu(e, msg, msg.sender_id === myId)}
+        />
+      )}
       {showDetail && <ChatDetailPanel onClose={() => setShowDetail(false)} />}
       {contextMenu && (
         <MessageContextMenu

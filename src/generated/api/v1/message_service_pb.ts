@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file api/v1/message_service.proto.
  */
 export const file_api_v1_message_service: GenFile = /*@__PURE__*/
-  fileDesc("ChxhcGkvdjEvbWVzc2FnZV9zZXJ2aWNlLnByb3RvEgZhcGkudjEidAoZU2V0TWVzc2FnZVJlYWN0aW9uUmVxdWVzdBIgCg9jb252ZXJzYXRpb25faWQYASABKANCB7pIBCICIAASGwoKbWVzc2FnZV9pZBgCIAEoA0IHukgEIgIgABIYCgVlbW9qaRgDIAEoCUIJukgGcgQQAShAIk8KGlNldE1lc3NhZ2VSZWFjdGlvblJlc3BvbnNlEjEKCXJlYWN0aW9ucxgBIAEoCzIeLnNoYXJlZC52MS5NZXNzYWdlUmVhY3Rpb25WaWV3IncKHFJlbW92ZU1lc3NhZ2VSZWFjdGlvblJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASGAoFZW1vamkYAyABKAlCCbpIBnIEEAEoQCJSCh1SZW1vdmVNZXNzYWdlUmVhY3Rpb25SZXNwb25zZRIxCglyZWFjdGlvbnMYASABKAsyHi5zaGFyZWQudjEuTWVzc2FnZVJlYWN0aW9uVmlldyKvAQoaTGlzdE1lc3NhZ2VSZWFjdG9yc1JlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASGAoFZW1vamkYAyABKAlCCbpIBnIEEAEoQBIeCg1hZnRlcl91c2VyX2lkGAQgASgFQge6SAQaAigAEhgKBWxpbWl0GAUgASgFQgm6SAYaBBhkKAAiaQobTGlzdE1lc3NhZ2VSZWFjdG9yc1Jlc3BvbnNlEiIKBXVzZXJzGAEgAygLMhMuc2hhcmVkLnYxLlVzZXJJbmZvEhQKDG5leHRfdXNlcl9pZBgCIAEoBRIQCghoYXNfbW9yZRgDIAEoCCLCAQoSU2VuZE1lc3NhZ2VSZXF1ZXN0EiIKEWNsaWVudF9tZXNzYWdlX2lkGAEgASgDQge6SAQiAiAAEiAKD2NvbnZlcnNhdGlvbl9pZBgCIAEoA0IHukgEIgIgABIsCgRib2R5GAMgASgLMhYuc2hhcmVkLnYxLk1lc3NhZ2VCb2R5Qga6SAPIAQESIAoTcmVwbHlfdG9fbWVzc2FnZV9pZBgEIAEoA0gAiAEBQhYKFF9yZXBseV90b19tZXNzYWdlX2lkIj0KE1NlbmRNZXNzYWdlUmVzcG9uc2USEgoKbWVzc2FnZV9pZBgBIAEoAxISCgpjcmVhdGVkX2F0GAIgASgDIoUBChJFZGl0TWVzc2FnZVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASMAoIbmV3X2JvZHkYAyABKAsyFi5zaGFyZWQudjEuTWVzc2FnZUJvZHlCBrpIA8gBASIpChNFZGl0TWVzc2FnZVJlc3BvbnNlEhIKCnVwZGF0ZWRfYXQYASABKAMiWwoVRGVsZXRlTWVzc2FnZXNSZXF1ZXN0EiAKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA0IHukgEIgIgABIgCgttZXNzYWdlX2lkcxgCIAMoA0ILukgIkgEFCAEQyAEiLwoWRGVsZXRlTWVzc2FnZXNSZXNwb25zZRIVCg1kZWxldGVkX2NvdW50GAEgASgFIlsKFERlbGV0ZUhpc3RvcnlSZXF1ZXN0EiAKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA0IHukgEIgIgABIhChB1cF90b19tZXNzYWdlX2lkGAIgASgDQge6SAQiAiAAIhcKFURlbGV0ZUhpc3RvcnlSZXNwb25zZSJVChRSZWNhbGxNZXNzYWdlUmVxdWVzdBIgCg9jb252ZXJzYXRpb25faWQYASABKANCB7pIBCICIAASGwoKbWVzc2FnZV9pZBgCIAEoA0IHukgEIgIgACIXChVSZWNhbGxNZXNzYWdlUmVzcG9uc2UiUgoRR2V0TWVzc2FnZVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAAiQQoSR2V0TWVzc2FnZVJlc3BvbnNlEisKB21lc3NhZ2UYASABKAsyGi5zaGFyZWQudjEuTWVzc2FnZUVudmVsb3BlIsEBChhHZXRNZXNzYWdlSGlzdG9yeVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEh4KEWJlZm9yZV9tZXNzYWdlX2lkGAIgASgDSACIAQESHQoQYWZ0ZXJfbWVzc2FnZV9pZBgDIAEoA0gBiAEBEhkKBWxpbWl0GAQgASgFQgq6SAcaBRjIASgAQhQKEl9iZWZvcmVfbWVzc2FnZV9pZEITChFfYWZ0ZXJfbWVzc2FnZV9pZCKHAQoZR2V0TWVzc2FnZUhpc3RvcnlSZXNwb25zZRIsCghtZXNzYWdlcxgBIAMoCzIaLnNoYXJlZC52MS5NZXNzYWdlRW52ZWxvcGUSEAoIaGFzX21vcmUYAiABKAgSKgoNcmVsYXRlZF91c2VycxgDIAMoCzITLnNoYXJlZC52MS5Vc2VySW5mbyKRAQoXU3VibWl0Q2FyZEFjdGlvblJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASHwoLYWN0aW9uX2RhdGEYAyABKAlCCrpIB3IFEAEYgCASFgoEdmVyYhgEIAEoCUIIukgFcgMYgAEiLQoYU3VibWl0Q2FyZEFjdGlvblJlc3BvbnNlEhEKCWFjdGlvbl9pZBgBIAEoCSKFAQoWUHVzaFN0cmVhbURlbHRhUmVxdWVzdBIgCg9jb252ZXJzYXRpb25faWQYASABKANCB7pIBCICIAASGwoKbWVzc2FnZV9pZBgCIAEoA0IHukgEIgIgABIUCgNzZXEYAyABKAVCB7pIBBoCIAASFgoFZGVsdGEYBCABKAlCB7pIBHICEAEiGQoXUHVzaFN0cmVhbURlbHRhUmVzcG9uc2UilwEKEEVuZFN0cmVhbVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASGAoQYWNjdW11bGF0ZWRfdGV4dBgDIAEoCRIqCghlbnRpdGllcxgEIAMoCzIYLnNoYXJlZC52MS5NZXNzYWdlRW50aXR5IhMKEUVuZFN0cmVhbVJlc3BvbnNlInYKEkVycm9yU3RyZWFtUmVxdWVzdBIgCg9jb252ZXJzYXRpb25faWQYASABKANCB7pIBCICIAASGwoKbWVzc2FnZV9pZBgCIAEoA0IHukgEIgIgABIhCg1lcnJvcl9tZXNzYWdlGAMgASgJQgq6SAdyBRABGOgHIhUKE0Vycm9yU3RyZWFtUmVzcG9uc2UirgEKF0Fuc3dlckNhcmRBY3Rpb25SZXF1ZXN0EiAKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA0IHukgEIgIgABIbCgptZXNzYWdlX2lkGAIgASgDQge6SAQiAiAAEhoKCWFjdGlvbl9pZBgDIAEoCUIHukgEcgIQARIbCgR0ZXh0GAQgASgJQgi6SAVyAxjIAUgAiAEBEhIKCnNob3dfYWxlcnQYBSABKAhCBwoFX3RleHQiGgoYQW5zd2VyQ2FyZEFjdGlvblJlc3BvbnNlMvMJCg5NZXNzYWdlU2VydmljZRJbChJTZXRNZXNzYWdlUmVhY3Rpb24SIS5hcGkudjEuU2V0TWVzc2FnZVJlYWN0aW9uUmVxdWVzdBoiLmFwaS52MS5TZXRNZXNzYWdlUmVhY3Rpb25SZXNwb25zZRJkChVSZW1vdmVNZXNzYWdlUmVhY3Rpb24SJC5hcGkudjEuUmVtb3ZlTWVzc2FnZVJlYWN0aW9uUmVxdWVzdBolLmFwaS52MS5SZW1vdmVNZXNzYWdlUmVhY3Rpb25SZXNwb25zZRJeChNMaXN0TWVzc2FnZVJlYWN0b3JzEiIuYXBpLnYxLkxpc3RNZXNzYWdlUmVhY3RvcnNSZXF1ZXN0GiMuYXBpLnYxLkxpc3RNZXNzYWdlUmVhY3RvcnNSZXNwb25zZRJGCgtTZW5kTWVzc2FnZRIaLmFwaS52MS5TZW5kTWVzc2FnZVJlcXVlc3QaGy5hcGkudjEuU2VuZE1lc3NhZ2VSZXNwb25zZRJGCgtFZGl0TWVzc2FnZRIaLmFwaS52MS5FZGl0TWVzc2FnZVJlcXVlc3QaGy5hcGkudjEuRWRpdE1lc3NhZ2VSZXNwb25zZRJPCg5EZWxldGVNZXNzYWdlcxIdLmFwaS52MS5EZWxldGVNZXNzYWdlc1JlcXVlc3QaHi5hcGkudjEuRGVsZXRlTWVzc2FnZXNSZXNwb25zZRJMCg1EZWxldGVIaXN0b3J5EhwuYXBpLnYxLkRlbGV0ZUhpc3RvcnlSZXF1ZXN0Gh0uYXBpLnYxLkRlbGV0ZUhpc3RvcnlSZXNwb25zZRJMCg1SZWNhbGxNZXNzYWdlEhwuYXBpLnYxLlJlY2FsbE1lc3NhZ2VSZXF1ZXN0Gh0uYXBpLnYxLlJlY2FsbE1lc3NhZ2VSZXNwb25zZRJDCgpHZXRNZXNzYWdlEhkuYXBpLnYxLkdldE1lc3NhZ2VSZXF1ZXN0GhouYXBpLnYxLkdldE1lc3NhZ2VSZXNwb25zZRJYChFHZXRNZXNzYWdlSGlzdG9yeRIgLmFwaS52MS5HZXRNZXNzYWdlSGlzdG9yeVJlcXVlc3QaIS5hcGkudjEuR2V0TWVzc2FnZUhpc3RvcnlSZXNwb25zZRJVChBTdWJtaXRDYXJkQWN0aW9uEh8uYXBpLnYxLlN1Ym1pdENhcmRBY3Rpb25SZXF1ZXN0GiAuYXBpLnYxLlN1Ym1pdENhcmRBY3Rpb25SZXNwb25zZRJYCg9QdXNoU3RyZWFtRGVsdGESHi5hcGkudjEuUHVzaFN0cmVhbURlbHRhUmVxdWVzdBofLmFwaS52MS5QdXNoU3RyZWFtRGVsdGFSZXNwb25zZSIEmLUYARJGCglFbmRTdHJlYW0SGC5hcGkudjEuRW5kU3RyZWFtUmVxdWVzdBoZLmFwaS52MS5FbmRTdHJlYW1SZXNwb25zZSIEmLUYARJMCgtFcnJvclN0cmVhbRIaLmFwaS52MS5FcnJvclN0cmVhbVJlcXVlc3QaGy5hcGkudjEuRXJyb3JTdHJlYW1SZXNwb25zZSIEmLUYARJbChBBbnN3ZXJDYXJkQWN0aW9uEh8uYXBpLnYxLkFuc3dlckNhcmRBY3Rpb25SZXF1ZXN0GiAuYXBpLnYxLkFuc3dlckNhcmRBY3Rpb25SZXNwb25zZSIEmLUYAUKQAQoKY29tLmFwaS52MUITTWVzc2FnZVNlcnZpY2VQcm90b1ABWjRnaXRodWIuY29tL2tlcnluZXgva2VyeW5leC1wcm90by9nZW4vZ28vYXBpL3YxO2FwaXYxogIDQVhYqgIGQXBpLlYxygIGQXBpXFYx4gISQXBpXFYxXEdQQk1ldGFkYXRh6gIHQXBpOjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_shared_v1_message, file_shared_v1_options, file_shared_v1_user, file_shared_v1_reaction]);
+  fileDesc("ChxhcGkvdjEvbWVzc2FnZV9zZXJ2aWNlLnByb3RvEgZhcGkudjEidAoZU2V0TWVzc2FnZVJlYWN0aW9uUmVxdWVzdBIgCg9jb252ZXJzYXRpb25faWQYASABKANCB7pIBCICIAASGwoKbWVzc2FnZV9pZBgCIAEoA0IHukgEIgIgABIYCgVlbW9qaRgDIAEoCUIJukgGcgQQAShAIk8KGlNldE1lc3NhZ2VSZWFjdGlvblJlc3BvbnNlEjEKCXJlYWN0aW9ucxgBIAEoCzIeLnNoYXJlZC52MS5NZXNzYWdlUmVhY3Rpb25WaWV3IncKHFJlbW92ZU1lc3NhZ2VSZWFjdGlvblJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASGAoFZW1vamkYAyABKAlCCbpIBnIEEAEoQCJSCh1SZW1vdmVNZXNzYWdlUmVhY3Rpb25SZXNwb25zZRIxCglyZWFjdGlvbnMYASABKAsyHi5zaGFyZWQudjEuTWVzc2FnZVJlYWN0aW9uVmlldyKvAQoaTGlzdE1lc3NhZ2VSZWFjdG9yc1JlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASGAoFZW1vamkYAyABKAlCCbpIBnIEEAEoQBIeCg1hZnRlcl91c2VyX2lkGAQgASgFQge6SAQaAigAEhgKBWxpbWl0GAUgASgFQgm6SAYaBBhkKAAiaQobTGlzdE1lc3NhZ2VSZWFjdG9yc1Jlc3BvbnNlEiIKBXVzZXJzGAEgAygLMhMuc2hhcmVkLnYxLlVzZXJJbmZvEhQKDG5leHRfdXNlcl9pZBgCIAEoBRIQCghoYXNfbW9yZRgDIAEoCCLLAQoSU2VuZE1lc3NhZ2VSZXF1ZXN0EiIKEWNsaWVudF9tZXNzYWdlX2lkGAEgASgDQge6SAQiAiAAEiAKD2NvbnZlcnNhdGlvbl9pZBgCIAEoA0IHukgEIgIgABIsCgRib2R5GAMgASgLMhYuc2hhcmVkLnYxLk1lc3NhZ2VCb2R5Qga6SAPIAQESKQoTcmVwbHlfdG9fbWVzc2FnZV9pZBgEIAEoA0IHukgEIgIgAEgAiAEBQhYKFF9yZXBseV90b19tZXNzYWdlX2lkIm0KE1NlbmRNZXNzYWdlUmVzcG9uc2USEgoKbWVzc2FnZV9pZBgBIAEoAxISCgpjcmVhdGVkX2F0GAIgASgDEhsKDnRocmVhZF9yb290X2lkGAMgASgDSACIAQFCEQoPX3RocmVhZF9yb290X2lkIoUBChJFZGl0TWVzc2FnZVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASMAoIbmV3X2JvZHkYAyABKAsyFi5zaGFyZWQudjEuTWVzc2FnZUJvZHlCBrpIA8gBASIpChNFZGl0TWVzc2FnZVJlc3BvbnNlEhIKCnVwZGF0ZWRfYXQYASABKAMiWwoVRGVsZXRlTWVzc2FnZXNSZXF1ZXN0EiAKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA0IHukgEIgIgABIgCgttZXNzYWdlX2lkcxgCIAMoA0ILukgIkgEFCAEQyAEiLwoWRGVsZXRlTWVzc2FnZXNSZXNwb25zZRIVCg1kZWxldGVkX2NvdW50GAEgASgFIlsKFERlbGV0ZUhpc3RvcnlSZXF1ZXN0EiAKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA0IHukgEIgIgABIhChB1cF90b19tZXNzYWdlX2lkGAIgASgDQge6SAQiAiAAIhcKFURlbGV0ZUhpc3RvcnlSZXNwb25zZSJVChRSZWNhbGxNZXNzYWdlUmVxdWVzdBIgCg9jb252ZXJzYXRpb25faWQYASABKANCB7pIBCICIAASGwoKbWVzc2FnZV9pZBgCIAEoA0IHukgEIgIgACIXChVSZWNhbGxNZXNzYWdlUmVzcG9uc2UiUgoRR2V0TWVzc2FnZVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAAiQQoSR2V0TWVzc2FnZVJlc3BvbnNlEisKB21lc3NhZ2UYASABKAsyGi5zaGFyZWQudjEuTWVzc2FnZUVudmVsb3BlItcCChhHZXRNZXNzYWdlSGlzdG9yeVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEicKEWJlZm9yZV9tZXNzYWdlX2lkGAIgASgDQge6SAQiAiAASACIAQESJgoQYWZ0ZXJfbWVzc2FnZV9pZBgDIAEoA0IHukgEIgIoAEgBiAEBEhkKBWxpbWl0GAQgASgFQgq6SAcaBRjIASgAOoEBukh+GnwKGGhpc3Rvcnkuc2luZ2xlX2RpcmVjdGlvbhIic3BlY2lmeSBhdCBtb3N0IG9uZSBoaXN0b3J5IGN1cnNvcho8IShoYXModGhpcy5iZWZvcmVfbWVzc2FnZV9pZCkgJiYgaGFzKHRoaXMuYWZ0ZXJfbWVzc2FnZV9pZCkpQhQKEl9iZWZvcmVfbWVzc2FnZV9pZEITChFfYWZ0ZXJfbWVzc2FnZV9pZCKHAQoZR2V0TWVzc2FnZUhpc3RvcnlSZXNwb25zZRIsCghtZXNzYWdlcxgBIAMoCzIaLnNoYXJlZC52MS5NZXNzYWdlRW52ZWxvcGUSEAoIaGFzX21vcmUYAiABKAgSKgoNcmVsYXRlZF91c2VycxgDIAMoCzITLnNoYXJlZC52MS5Vc2VySW5mbyLMAQoXR2V0VGhyZWFkSGlzdG9yeVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEh8KDnRocmVhZF9yb290X2lkGAIgASgDQge6SAQiAiAAEiQKEWJlZm9yZV9tZXNzYWdlX2lkGAMgASgDQge6SAQiAiAASAASIwoQYWZ0ZXJfbWVzc2FnZV9pZBgEIAEoA0IHukgEIgIoAEgAEhkKBWxpbWl0GAUgASgFQgq6SAcaBRjIASgAQggKBmN1cnNvciKvAQoYR2V0VGhyZWFkSGlzdG9yeVJlc3BvbnNlEigKBHJvb3QYASABKAsyGi5zaGFyZWQudjEuTWVzc2FnZUVudmVsb3BlEisKB3JlcGxpZXMYAiADKAsyGi5zaGFyZWQudjEuTWVzc2FnZUVudmVsb3BlEhAKCGhhc19tb3JlGAMgASgIEioKDXJlbGF0ZWRfdXNlcnMYBCADKAsyEy5zaGFyZWQudjEuVXNlckluZm8ikQEKF1N1Ym1pdENhcmRBY3Rpb25SZXF1ZXN0EiAKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA0IHukgEIgIgABIbCgptZXNzYWdlX2lkGAIgASgDQge6SAQiAiAAEh8KC2FjdGlvbl9kYXRhGAMgASgJQgq6SAdyBRABGIAgEhYKBHZlcmIYBCABKAlCCLpIBXIDGIABIi0KGFN1Ym1pdENhcmRBY3Rpb25SZXNwb25zZRIRCglhY3Rpb25faWQYASABKAkihQEKFlB1c2hTdHJlYW1EZWx0YVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASFAoDc2VxGAMgASgFQge6SAQaAiAAEhYKBWRlbHRhGAQgASgJQge6SARyAhABIhkKF1B1c2hTdHJlYW1EZWx0YVJlc3BvbnNlIpcBChBFbmRTdHJlYW1SZXF1ZXN0EiAKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA0IHukgEIgIgABIbCgptZXNzYWdlX2lkGAIgASgDQge6SAQiAiAAEhgKEGFjY3VtdWxhdGVkX3RleHQYAyABKAkSKgoIZW50aXRpZXMYBCADKAsyGC5zaGFyZWQudjEuTWVzc2FnZUVudGl0eSITChFFbmRTdHJlYW1SZXNwb25zZSJ2ChJFcnJvclN0cmVhbVJlcXVlc3QSIAoPY29udmVyc2F0aW9uX2lkGAEgASgDQge6SAQiAiAAEhsKCm1lc3NhZ2VfaWQYAiABKANCB7pIBCICIAASIQoNZXJyb3JfbWVzc2FnZRgDIAEoCUIKukgHcgUQARjoByIVChNFcnJvclN0cmVhbVJlc3BvbnNlIq4BChdBbnN3ZXJDYXJkQWN0aW9uUmVxdWVzdBIgCg9jb252ZXJzYXRpb25faWQYASABKANCB7pIBCICIAASGwoKbWVzc2FnZV9pZBgCIAEoA0IHukgEIgIgABIaCglhY3Rpb25faWQYAyABKAlCB7pIBHICEAESGwoEdGV4dBgEIAEoCUIIukgFcgMYyAFIAIgBARISCgpzaG93X2FsZXJ0GAUgASgIQgcKBV90ZXh0IhoKGEFuc3dlckNhcmRBY3Rpb25SZXNwb25zZTLKCgoOTWVzc2FnZVNlcnZpY2USWwoSU2V0TWVzc2FnZVJlYWN0aW9uEiEuYXBpLnYxLlNldE1lc3NhZ2VSZWFjdGlvblJlcXVlc3QaIi5hcGkudjEuU2V0TWVzc2FnZVJlYWN0aW9uUmVzcG9uc2USZAoVUmVtb3ZlTWVzc2FnZVJlYWN0aW9uEiQuYXBpLnYxLlJlbW92ZU1lc3NhZ2VSZWFjdGlvblJlcXVlc3QaJS5hcGkudjEuUmVtb3ZlTWVzc2FnZVJlYWN0aW9uUmVzcG9uc2USXgoTTGlzdE1lc3NhZ2VSZWFjdG9ycxIiLmFwaS52MS5MaXN0TWVzc2FnZVJlYWN0b3JzUmVxdWVzdBojLmFwaS52MS5MaXN0TWVzc2FnZVJlYWN0b3JzUmVzcG9uc2USRgoLU2VuZE1lc3NhZ2USGi5hcGkudjEuU2VuZE1lc3NhZ2VSZXF1ZXN0GhsuYXBpLnYxLlNlbmRNZXNzYWdlUmVzcG9uc2USRgoLRWRpdE1lc3NhZ2USGi5hcGkudjEuRWRpdE1lc3NhZ2VSZXF1ZXN0GhsuYXBpLnYxLkVkaXRNZXNzYWdlUmVzcG9uc2USTwoORGVsZXRlTWVzc2FnZXMSHS5hcGkudjEuRGVsZXRlTWVzc2FnZXNSZXF1ZXN0Gh4uYXBpLnYxLkRlbGV0ZU1lc3NhZ2VzUmVzcG9uc2USTAoNRGVsZXRlSGlzdG9yeRIcLmFwaS52MS5EZWxldGVIaXN0b3J5UmVxdWVzdBodLmFwaS52MS5EZWxldGVIaXN0b3J5UmVzcG9uc2USTAoNUmVjYWxsTWVzc2FnZRIcLmFwaS52MS5SZWNhbGxNZXNzYWdlUmVxdWVzdBodLmFwaS52MS5SZWNhbGxNZXNzYWdlUmVzcG9uc2USQwoKR2V0TWVzc2FnZRIZLmFwaS52MS5HZXRNZXNzYWdlUmVxdWVzdBoaLmFwaS52MS5HZXRNZXNzYWdlUmVzcG9uc2USWAoRR2V0TWVzc2FnZUhpc3RvcnkSIC5hcGkudjEuR2V0TWVzc2FnZUhpc3RvcnlSZXF1ZXN0GiEuYXBpLnYxLkdldE1lc3NhZ2VIaXN0b3J5UmVzcG9uc2USVQoQR2V0VGhyZWFkSGlzdG9yeRIfLmFwaS52MS5HZXRUaHJlYWRIaXN0b3J5UmVxdWVzdBogLmFwaS52MS5HZXRUaHJlYWRIaXN0b3J5UmVzcG9uc2USVQoQU3VibWl0Q2FyZEFjdGlvbhIfLmFwaS52MS5TdWJtaXRDYXJkQWN0aW9uUmVxdWVzdBogLmFwaS52MS5TdWJtaXRDYXJkQWN0aW9uUmVzcG9uc2USWAoPUHVzaFN0cmVhbURlbHRhEh4uYXBpLnYxLlB1c2hTdHJlYW1EZWx0YVJlcXVlc3QaHy5hcGkudjEuUHVzaFN0cmVhbURlbHRhUmVzcG9uc2UiBJi1GAESRgoJRW5kU3RyZWFtEhguYXBpLnYxLkVuZFN0cmVhbVJlcXVlc3QaGS5hcGkudjEuRW5kU3RyZWFtUmVzcG9uc2UiBJi1GAESTAoLRXJyb3JTdHJlYW0SGi5hcGkudjEuRXJyb3JTdHJlYW1SZXF1ZXN0GhsuYXBpLnYxLkVycm9yU3RyZWFtUmVzcG9uc2UiBJi1GAESWwoQQW5zd2VyQ2FyZEFjdGlvbhIfLmFwaS52MS5BbnN3ZXJDYXJkQWN0aW9uUmVxdWVzdBogLmFwaS52MS5BbnN3ZXJDYXJkQWN0aW9uUmVzcG9uc2UiBJi1GAFCkAEKCmNvbS5hcGkudjFCE01lc3NhZ2VTZXJ2aWNlUHJvdG9QAVo0Z2l0aHViLmNvbS9rZXJ5bmV4L2tlcnluZXgtcHJvdG8vZ2VuL2dvL2FwaS92MTthcGl2MaICA0FYWKoCBkFwaS5WMcoCBkFwaVxWMeICEkFwaVxWMVxHUEJNZXRhZGF0YeoCB0FwaTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_shared_v1_message, file_shared_v1_options, file_shared_v1_user, file_shared_v1_reaction]);
 
 /**
  * SetMessageReactionRequest identifies an explicit desired selection.
@@ -244,7 +244,10 @@ export type SendMessageRequest = Message<"api.v1.SendMessageRequest"> & {
   body?: MessageBody;
 
   /**
-   * Message ID to reply to (optional).
+   * Direct target in this conversation. Omit for a top-level message.
+   * The server derives the root from target.thread_root_id or, if absent,
+   * target.message_id. Reject missing or hidden targets with NOT_FOUND and
+   * recalled targets with FAILED_PRECONDITION before allocating a new ID.
    *
    * @generated from field: optional int64 reply_to_message_id = 4;
    */
@@ -277,6 +280,15 @@ export type SendMessageResponse = Message<"api.v1.SendMessageResponse"> & {
    * @generated from field: int64 created_at = 2;
    */
   createdAt: bigint;
+
+  /**
+   * Server-derived root for a reply, identical to MessageEnvelope.thread_root_id.
+   * An idempotent retry returns the original root, ID and creation time.
+   * Absent for top-level messages.
+   *
+   * @generated from field: optional int64 thread_root_id = 3;
+   */
+  threadRootId?: bigint;
 };
 
 /**
@@ -612,6 +624,110 @@ export const GetMessageHistoryResponseSchema: GenMessage<GetMessageHistoryRespon
   messageDesc(file_api_v1_message_service, 19);
 
 /**
+ * GetThreadHistoryRequest selects one page of replies, excluding the root.
+ * Omit the cursor to receive the latest replies in descending message ID order.
+ *
+ * @generated from message api.v1.GetThreadHistoryRequest
+ */
+export type GetThreadHistoryRequest = Message<"api.v1.GetThreadHistoryRequest"> & {
+  /**
+   * Conversation containing the thread.
+   *
+   * @generated from field: int64 conversation_id = 1;
+   */
+  conversationId: bigint;
+
+  /**
+   * Top-level message ID within the conversation.
+   *
+   * @generated from field: int64 thread_root_id = 2;
+   */
+  threadRootId: bigint;
+
+  /**
+   * Exclusive conversation message ID boundary, not an offset or read position.
+   *
+   * @generated from oneof api.v1.GetThreadHistoryRequest.cursor
+   */
+  cursor: {
+    /**
+     * Older replies, descending. Continue with the smallest returned reply ID.
+     *
+     * @generated from field: int64 before_message_id = 3;
+     */
+    value: bigint;
+    case: "beforeMessageId";
+  } | {
+    /**
+     * Newer replies, ascending. Zero starts at the oldest visible reply.
+     * Continue with the largest returned reply ID.
+     *
+     * @generated from field: int64 after_message_id = 4;
+     */
+    value: bigint;
+    case: "afterMessageId";
+  } | { case: undefined; value?: undefined };
+
+  /**
+   * Maximum replies per page. Zero selects the default of 50.
+   *
+   * @generated from field: int32 limit = 5;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message api.v1.GetThreadHistoryRequest.
+ * Use `create(GetThreadHistoryRequestSchema)` to create a new message.
+ */
+export const GetThreadHistoryRequestSchema: GenMessage<GetThreadHistoryRequest> = /*@__PURE__*/
+  messageDesc(file_api_v1_message_service, 20);
+
+/**
+ * GetThreadHistoryResponse presents a flat view of the original messages.
+ *
+ * @generated from message api.v1.GetThreadHistoryResponse
+ */
+export type GetThreadHistoryResponse = Message<"api.v1.GetThreadHistoryResponse"> & {
+  /**
+   * Root on every page, excluded from pagination. Absent if hidden from
+   * this caller. A visible recalled root retains its recall placeholder.
+   *
+   * @generated from field: shared.v1.MessageEnvelope root = 1;
+   */
+  root?: MessageEnvelope;
+
+  /**
+   * Visible direct and indirect replies in cursor order. Every reply
+   * belongs to the requested conversation and has the requested root ID.
+   *
+   * @generated from field: repeated shared.v1.MessageEnvelope replies = 2;
+   */
+  replies: MessageEnvelope[];
+
+  /**
+   * True only if more visible replies exist in the requested direction.
+   *
+   * @generated from field: bool has_more = 3;
+   */
+  hasMore: boolean;
+
+  /**
+   * Distinct users referenced by visible messages and visible reply targets.
+   *
+   * @generated from field: repeated shared.v1.UserInfo related_users = 4;
+   */
+  relatedUsers: UserInfo[];
+};
+
+/**
+ * Describes the message api.v1.GetThreadHistoryResponse.
+ * Use `create(GetThreadHistoryResponseSchema)` to create a new message.
+ */
+export const GetThreadHistoryResponseSchema: GenMessage<GetThreadHistoryResponse> = /*@__PURE__*/
+  messageDesc(file_api_v1_message_service, 21);
+
+/**
  * SubmitCardActionRequest reports an Adaptive Card Action.Submit.
  *
  * @generated from message api.v1.SubmitCardActionRequest
@@ -655,7 +771,7 @@ export type SubmitCardActionRequest = Message<"api.v1.SubmitCardActionRequest"> 
  * Use `create(SubmitCardActionRequestSchema)` to create a new message.
  */
 export const SubmitCardActionRequestSchema: GenMessage<SubmitCardActionRequest> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 20);
+  messageDesc(file_api_v1_message_service, 22);
 
 /**
  * SubmitCardActionResponse is returned after the action is submitted.
@@ -676,7 +792,7 @@ export type SubmitCardActionResponse = Message<"api.v1.SubmitCardActionResponse"
  * Use `create(SubmitCardActionResponseSchema)` to create a new message.
  */
 export const SubmitCardActionResponseSchema: GenMessage<SubmitCardActionResponse> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 21);
+  messageDesc(file_api_v1_message_service, 23);
 
 /**
  * PushStreamDeltaRequest pushes an incremental delta to a streaming message.
@@ -719,7 +835,7 @@ export type PushStreamDeltaRequest = Message<"api.v1.PushStreamDeltaRequest"> & 
  * Use `create(PushStreamDeltaRequestSchema)` to create a new message.
  */
 export const PushStreamDeltaRequestSchema: GenMessage<PushStreamDeltaRequest> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 22);
+  messageDesc(file_api_v1_message_service, 24);
 
 /**
  * PushStreamDeltaResponse is returned after the delta is pushed.
@@ -734,7 +850,7 @@ export type PushStreamDeltaResponse = Message<"api.v1.PushStreamDeltaResponse"> 
  * Use `create(PushStreamDeltaResponseSchema)` to create a new message.
  */
 export const PushStreamDeltaResponseSchema: GenMessage<PushStreamDeltaResponse> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 23);
+  messageDesc(file_api_v1_message_service, 25);
 
 /**
  * EndStreamRequest finalizes a streaming message.
@@ -776,7 +892,7 @@ export type EndStreamRequest = Message<"api.v1.EndStreamRequest"> & {
  * Use `create(EndStreamRequestSchema)` to create a new message.
  */
 export const EndStreamRequestSchema: GenMessage<EndStreamRequest> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 24);
+  messageDesc(file_api_v1_message_service, 26);
 
 /**
  * EndStreamResponse is returned after the stream is finalized.
@@ -791,7 +907,7 @@ export type EndStreamResponse = Message<"api.v1.EndStreamResponse"> & {
  * Use `create(EndStreamResponseSchema)` to create a new message.
  */
 export const EndStreamResponseSchema: GenMessage<EndStreamResponse> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 25);
+  messageDesc(file_api_v1_message_service, 27);
 
 /**
  * ErrorStreamRequest terminates a streaming message with an error.
@@ -826,7 +942,7 @@ export type ErrorStreamRequest = Message<"api.v1.ErrorStreamRequest"> & {
  * Use `create(ErrorStreamRequestSchema)` to create a new message.
  */
 export const ErrorStreamRequestSchema: GenMessage<ErrorStreamRequest> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 26);
+  messageDesc(file_api_v1_message_service, 28);
 
 /**
  * ErrorStreamResponse is returned after the stream is terminated.
@@ -841,7 +957,7 @@ export type ErrorStreamResponse = Message<"api.v1.ErrorStreamResponse"> & {
  * Use `create(ErrorStreamResponseSchema)` to create a new message.
  */
 export const ErrorStreamResponseSchema: GenMessage<ErrorStreamResponse> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 27);
+  messageDesc(file_api_v1_message_service, 29);
 
 /**
  * AnswerCardActionRequest responds to a card action submission.
@@ -890,7 +1006,7 @@ export type AnswerCardActionRequest = Message<"api.v1.AnswerCardActionRequest"> 
  * Use `create(AnswerCardActionRequestSchema)` to create a new message.
  */
 export const AnswerCardActionRequestSchema: GenMessage<AnswerCardActionRequest> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 28);
+  messageDesc(file_api_v1_message_service, 30);
 
 /**
  * AnswerCardActionResponse is returned after the action is answered.
@@ -905,7 +1021,7 @@ export type AnswerCardActionResponse = Message<"api.v1.AnswerCardActionResponse"
  * Use `create(AnswerCardActionResponseSchema)` to create a new message.
  */
 export const AnswerCardActionResponseSchema: GenMessage<AnswerCardActionResponse> = /*@__PURE__*/
-  messageDesc(file_api_v1_message_service, 29);
+  messageDesc(file_api_v1_message_service, 31);
 
 /**
  * MessageService handles message sending, editing, deletion, recall,
@@ -1108,6 +1224,23 @@ export const MessageService: GenService<{
     methodKind: "unary";
     input: typeof GetMessageHistoryRequestSchema;
     output: typeof GetMessageHistoryResponseSchema;
+  },
+  /**
+   * GetThreadHistory reads one discussion within an accessible conversation.
+   * Replies also appear in GetMessageHistory with the same IDs and order.
+   * Neither history query changes read state. Apply the same membership,
+   * history visibility and per-user deletion rules as for message history.
+   * Return NOT_FOUND when neither the root nor any reply is visible, or
+   * when a reply ID is supplied as the root. A page beyond the last reply
+   * is empty, not NOT_FOUND. Check membership before checking existence.
+   * A hidden root does not hide otherwise visible replies.
+   *
+   * @generated from rpc api.v1.MessageService.GetThreadHistory
+   */
+  getThreadHistory: {
+    methodKind: "unary";
+    input: typeof GetThreadHistoryRequestSchema;
+    output: typeof GetThreadHistoryResponseSchema;
   },
   /**
    * SubmitCardAction reports an Adaptive Card Action.Submit to the

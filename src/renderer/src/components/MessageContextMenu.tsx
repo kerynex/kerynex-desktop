@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Copy, Reply, Undo2, Pencil, Trash2 } from 'lucide-react'
+import { MessagesSquare, Copy, Reply, Undo2, Pencil, Trash2 } from 'lucide-react'
 import { FloatingPortal } from '@floating-ui/react'
 import { useFloatingPopover } from '@/hooks/useFloatingPopover'
 import type { MessageItem } from '@/lib/stores/message-store'
@@ -7,6 +7,7 @@ import { t as translate } from '@/lib/i18n'
 
 export interface ContextMenuAction {
   onCopy: (msg: MessageItem) => void
+  onThread: (msg: MessageItem) => void
   onReply: (msg: MessageItem) => void
   onRecall: (msg: MessageItem) => void
   onEdit: (msg: MessageItem) => void
@@ -57,6 +58,7 @@ export default function MessageContextMenu({ msg, isSelf, position, actions, pen
 
   const items = [
     { icon: Copy, label: translate('copy'), show: isTextMsg, action: () => actions.onCopy(msg), disabled: pending },
+    { icon: MessagesSquare, label: translate('view_thread'), show: !!msg.thread_root_id || !msg.reply_to_message_id, action: () => actions.onThread(msg), disabled: pending },
     { icon: Reply, label: translate('reply'), show: true, action: () => actions.onReply(msg), disabled: pending },
     { icon: Pencil, label: translate('edit'), show: canEdit, action: () => actions.onEdit(msg), disabled: pending },
     { icon: Undo2, label: pending ? translate('recalling') : translate('recall'), show: canRecall, action: () => actions.onRecall(msg), disabled: pending },

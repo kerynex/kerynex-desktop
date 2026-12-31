@@ -4,6 +4,7 @@ import type { LocalMessageItem, MessageItem } from '@/lib/stores/message-store'
 import { compareInt64 } from '@/lib/int64'
 
 interface MessageAcknowledgement {
+  threadRootId?: string | null
   messageId: string
   createdAt: number
   senderId: number
@@ -23,6 +24,7 @@ export function buildAcknowledgedMessage(
     content: localMessage.content,
     body: acknowledgement.body,
     reply_to_message_id: localMessage.reply_to_message_id,
+    thread_root_id: acknowledgement.threadRootId ?? null,
     reply_context: null,
     edited: null,
     updated_at: null,

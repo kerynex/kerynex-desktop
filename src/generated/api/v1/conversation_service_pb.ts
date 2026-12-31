@@ -209,7 +209,9 @@ export type MarkAsReadRequest = Message<"api.v1.MarkAsReadRequest"> & {
 
   /**
    * Mark all messages up to and including this message ID as read.
-   * Must be >= current last_read_message_id (cannot go backwards).
+   * Older acknowledgements cannot move the position backwards. A future
+   * ID is capped at the current conversation high-water mark. Receipts
+   * carry the committed position, which can differ from the request.
    *
    * @generated from field: int64 up_to_message_id = 2;
    */
@@ -331,6 +333,10 @@ export const ConversationService: GenService<{
   },
   /**
    * MarkAsRead updates the current user's read position in a conversation.
+   * On opening a conversation, remember the old position locally for
+   * scrolling and acknowledge the latest known message ID at entry, if any.
+   * Leaving before scrolling to the end does not undo this acknowledgement.
+   * Replies share the same position. A thread has no separate read receipt.
    *
    * Access control:
    *   - Same as UpdateConversationAction: checks underlying relationship,

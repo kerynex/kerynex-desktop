@@ -275,6 +275,7 @@ function envelopeToMessage(env: MessageEnvelope): Message {
     msg_type: env.body?.type || 0,
     content,
     body,
+    thread_root_id: env.threadRootId ? int64ToString(env.threadRootId) : null,
     reply_to_message_id: env.replyTo ? int64ToString(env.replyTo.messageId) : null,
     reply_context: env.replyTo
       ? JSON.stringify({
