@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS messages (
     content            TEXT,
     body               BLOB    NOT NULL,
     reply_to_message_id TEXT,
+    thread_root_id      TEXT,
     reply_context       TEXT,
     edited             INTEGER,
     updated_at         INTEGER,
@@ -171,5 +172,8 @@ export function openUserDatabase(dbPath: string): DatabaseSync {
   db.exec('PRAGMA journal_mode = WAL')
   db.exec('PRAGMA foreign_keys = ON')
   db.exec(USER_SCHEMA_SQL)
+  if (!db.prepare('PRAGMA table_info(messages)').all().some(column => column.name === 'thread_root_id')) {
+    db.exec('ALTER TABLE messages ADD COLUMN thread_root_id TEXT')
+  }
   return db
 }

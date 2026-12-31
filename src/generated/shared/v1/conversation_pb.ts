@@ -18,6 +18,9 @@ export const file_shared_v1_conversation: GenFile = /*@__PURE__*/
  *
  * Sync model:
  * Each conversation maintains an independent message_id sequence.
+ * Each new reply occupies one ID in that sequence. Edits and streaming
+ * updates to an existing message do not advance it. Thread views reuse
+ * the conversation's IDs and read position.
  * Clients compare their local last_message_id with the server's value
  * to determine whether incremental message fetching is needed.
  *

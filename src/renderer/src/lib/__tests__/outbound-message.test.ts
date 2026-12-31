@@ -33,6 +33,21 @@ const conversation: ConversationItem = {
 }
 
 describe('outbound message acknowledgement', () => {
+  it('keeps the direct parent and server-derived root distinct', () => {
+    const confirmed = buildAcknowledgedMessage(
+      { ...localMessage, reply_to_message_id: '9007199254740995' },
+      {
+        messageId: '9007199254740996',
+        threadRootId: '9007199254740993',
+        createdAt: 1200,
+        senderId: 10009,
+        body: localMessage.body
+      }
+    )
+    expect(confirmed.thread_root_id).toBe('9007199254740993')
+    expect(confirmed.reply_to_message_id).toBe('9007199254740995')
+  })
+
   it('promotes an optimistic message to a canonical server message', () => {
     expect(
       buildAcknowledgedMessage(localMessage, {
@@ -50,6 +65,7 @@ describe('outbound message acknowledgement', () => {
       content: 'hello',
       body: [1, 2, 3],
       reply_to_message_id: null,
+      thread_root_id: null,
       reply_context: null,
       edited: null,
       updated_at: null,

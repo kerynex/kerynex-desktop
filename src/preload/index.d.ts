@@ -42,6 +42,7 @@ interface Message {
   content: string | null
   body: MessageBodyBytes
   reply_to_message_id: string | null
+  thread_root_id?: string | null
   reply_context: string | null
   edited: number | null
   updated_at: number | null

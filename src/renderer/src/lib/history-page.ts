@@ -48,6 +48,8 @@ export async function historyPage(
         prior &&
         prior.updated_at === row.updated_at &&
         prior.msg_type === row.msg_type &&
+        prior.thread_root_id === row.thread_root_id &&
+        prior.reply_context === row.reply_context &&
         prior.body.length &&
         prior.content === row.content &&
         prior.reactions === row.reactions

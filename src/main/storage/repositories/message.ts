@@ -13,6 +13,7 @@ export interface Message {
   content: string | null
   body: Uint8Array
   reply_to_message_id: string | number | null
+  thread_root_id?: string | null
   reply_context: string | null
   edited: number | null
   updated_at: number | null
@@ -42,14 +43,16 @@ export class MessageRepository {
       conversation_id: int64ToString(msg.conversation_id),
       message_id: int64ToString(msg.message_id),
       client_message_id: nullableInt64ToString(msg.client_message_id),
+      thread_root_id: nullableInt64ToString(msg.thread_root_id),
       reply_to_message_id: nullableInt64ToString(msg.reply_to_message_id)
     }
     this.db
       .prepare(
-        `INSERT INTO messages (conversation_id, message_id, client_message_id, sender_id, msg_type, content, body, reply_to_message_id, reply_context, edited, updated_at, created_at)
-         VALUES (@conversation_id, @message_id, @client_message_id, @sender_id, @msg_type, @content, @body, @reply_to_message_id, @reply_context, @edited, @updated_at, @created_at)
+        `INSERT INTO messages (conversation_id, message_id, client_message_id, sender_id, msg_type, content, body, thread_root_id, reply_to_message_id, reply_context, edited, updated_at, created_at)
+         VALUES (@conversation_id, @message_id, @client_message_id, @sender_id, @msg_type, @content, @body, @thread_root_id, @reply_to_message_id, @reply_context, @edited, @updated_at, @created_at)
          ON CONFLICT(conversation_id, message_id) DO UPDATE SET
            client_message_id = COALESCE(@client_message_id, client_message_id), msg_type = @msg_type, content = @content, body = @body, reply_context = @reply_context,
+           thread_root_id = COALESCE(@thread_root_id, thread_root_id), reply_to_message_id = COALESCE(@reply_to_message_id, reply_to_message_id),
            edited = @edited, updated_at = @updated_at
          WHERE (messages.msg_type != 11 OR @msg_type = 11)
            AND (@msg_type = 11 OR COALESCE(@updated_at, 0) >= COALESCE(messages.updated_at, 0))`

@@ -11,6 +11,7 @@ export interface MessageItem {
   content: string | null
   body: MessageBodyBytes
   reply_to_message_id: string | null
+  thread_root_id?: string | null
   reply_context: string | null
   edited: number | null
   updated_at: number | null
@@ -48,6 +49,7 @@ export interface StreamBuffer {
 }
 
 export interface MessageState {
+  visibilityRevision: number
   messages: MessageItem[]
   localMessages: LocalMessageItem[]
   streamBuffers: Map<string, StreamBuffer>
@@ -70,17 +72,18 @@ export interface MessageState {
 }
 
 export const useMessageStore = create<MessageState>((set) => ({
+  visibilityRevision: 0,
   messages: [],
   localMessages: [],
   streamBuffers: new Map(),
   hasMore: true,
 
-  setMessages: (msgs) => set({ messages: msgs, hasMore: true }),
+  setMessages: (msgs) =>
+    set((s) => ({ messages: msgs, hasMore: true, visibilityRevision: s.visibilityRevision + 1 })),
 
   setLocalMessages: (msgs) => set({ localMessages: msgs }),
 
-  prependMessages: (msgs, hasMore) =>
-    set((s) => ({ messages: [...msgs, ...s.messages], hasMore })),
+  prependMessages: (msgs, hasMore) => set((s) => ({ messages: [...msgs, ...s.messages], hasMore })),
 
   addMessage: (msg) =>
     set((s) => {
@@ -106,9 +109,8 @@ export const useMessageStore = create<MessageState>((set) => ({
 
   removeMessage: (convId, msgId) =>
     set((s) => ({
-      messages: s.messages.filter(
-        (m) => !(m.conversation_id === convId && m.message_id === msgId)
-      )
+      visibilityRevision: s.visibilityRevision + 1,
+      messages: s.messages.filter((m) => !(m.conversation_id === convId && m.message_id === msgId))
     })),
 
   addLocalMessage: (msg) => set((s) => ({ localMessages: [...s.localMessages, msg] })),
