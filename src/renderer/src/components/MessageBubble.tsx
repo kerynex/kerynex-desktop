@@ -1,5 +1,5 @@
-import { lazy, Suspense, type ComponentPropsWithoutRef, type MouseEventHandler } from 'react'
-import Markdown from 'react-markdown'
+import { lazy, Suspense, type HTMLAttributes, type MouseEventHandler } from 'react'
+import Markdown, { type Components, type ExtraProps } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { MessageType } from '@gen/shared/v1/message_pb'
 import RecoveredAttachment from './RecoveredAttachment'
@@ -11,14 +11,35 @@ import { safeUrlTransform } from '@/lib/sanitize'
 import { useMessageStore } from '@/lib/stores/message-store'
 import type { MessageItem } from '@/lib/stores/message-store'
 import { extractEntities } from '@/lib/message-entities'
+import { emojiNodes } from '@/lib/emoji'
 import { t as translate } from '@/lib/i18n'
 
 const REMARK_PLUGINS = [remarkGfm]
 
-// Intercept <a> clicks in Markdown: open external URLs in system browser.
-// window.open(url, '_blank') is caught by setWindowOpenHandler in the main process.
-const markdownComponents = {
-  a: ({ href, children, ...rest }: ComponentPropsWithoutRef<'a'>) => {
+// Transform only prose after Markdown parsing, so emoji cannot change URLs or code.
+function prose(Tag: 'p' | 'li' | 'th' | 'td' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') {
+  return function Prose({
+    node: _node,
+    children,
+    ...props
+  }: HTMLAttributes<HTMLElement> & ExtraProps) {
+    return <Tag {...props}>{emojiNodes(children)}</Tag>
+  }
+}
+
+const markdownComponents: Components = {
+  p: prose('p'),
+  li: prose('li'),
+  th: prose('th'),
+  td: prose('td'),
+  h1: prose('h1'),
+  h2: prose('h2'),
+  h3: prose('h3'),
+  h4: prose('h4'),
+  h5: prose('h5'),
+  h6: prose('h6'),
+  // window.open is routed to the system browser by the main process.
+  a: ({ node: _node, href, children, ...rest }) => {
     const handleClick: MouseEventHandler<HTMLAnchorElement> = (e) => {
       e.preventDefault()
       if (href) window.open(href, '_blank')
@@ -29,6 +50,18 @@ const markdownComponents = {
       </a>
     )
   }
+}
+
+export function MessageMarkdown({ children }: { children: string }) {
+  return (
+    <Markdown
+      remarkPlugins={REMARK_PLUGINS}
+      urlTransform={safeUrlTransform}
+      components={markdownComponents}
+    >
+      {children}
+    </Markdown>
+  )
 }
 
 const CardBubble = lazy(() => import('./CardBubble'))
@@ -78,13 +111,7 @@ function StreamableBubble({
           <span />
         </span>
       ) : (
-        <Markdown
-          remarkPlugins={REMARK_PLUGINS}
-          urlTransform={safeUrlTransform}
-          components={markdownComponents}
-        >
-          {content || ''}
-        </Markdown>
+        <MessageMarkdown>{content || ''}</MessageMarkdown>
       )}
     </div>
   )

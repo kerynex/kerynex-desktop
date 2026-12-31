@@ -4,8 +4,7 @@ import { isGroupConversation } from '@/lib/conversation-utils'
 import { useClientConfigStore } from '@/lib/stores/client-config-store'
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { FloatingPortal } from '@floating-ui/react'
-import Markdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
+import { emojiText } from '@/lib/emoji'
 import {
   MessageSquare,
   MoreVertical,
@@ -72,10 +71,11 @@ import {
   MediaPurpose
 } from '@/lib/network/media-client'
 import ChatDetailPanel from '@/components/ChatDetailPanel'
-import MessageBubble from '@/components/MessageBubble'
+import MessageBubble, { MessageMarkdown } from '@/components/MessageBubble'
 import MessageReactions from '@/components/MessageReactions'
 import RichText from '@/components/RichText'
 import EmojiPicker from '@/components/EmojiPicker'
+import EmojiTextarea from '@/components/EmojiTextarea'
 import ImagePreviewDialog from '@/components/ImagePreviewDialog'
 import MessageContextMenu, { type ContextMenuAction } from '@/components/MessageContextMenu'
 import Avatar from '@/components/Avatar'
@@ -83,7 +83,6 @@ import { getAgentBadge } from '@/lib/avatar-utils'
 import UserProfilePopover from '@/components/UserProfilePopover'
 import SlashCommandPicker from '@/components/SlashCommandPicker'
 import MentionPicker, { type MentionOption } from '@/components/MentionPicker'
-import { safeUrlTransform } from '@/lib/sanitize'
 import { useFloatingPopover } from '@/hooks/useFloatingPopover'
 import { markConversationReadLocally } from '@/lib/conversation-read'
 import { getContainedImageSize } from '@/lib/image-layout'
@@ -96,8 +95,6 @@ import {
   advanceConversationAfterOutboundMessage,
   buildAcknowledgedMessage
 } from '@/lib/outbound-message'
-
-const REMARK_PLUGINS = [remarkGfm]
 
 const URL_REGEX = /https?:\/\/[^\s<>'")\]]+/gi
 const MAX_IMAGE_SIZE = 20 * 1024 * 1024 // 20MB
@@ -1842,10 +1839,10 @@ export default function Chat() {
               badge={headerBadge}
             />
             <div className="min-w-0">
-              <h2 className="text-[14px] font-semibold truncate">{title}</h2>
+              <h2 className="text-[14px] font-semibold truncate">{emojiText(title)}</h2>
               {signature && (
                 <p className="text-xs text-[var(--muted-foreground)] truncate mt-0.5">
-                  {signature}
+                  {emojiText(signature)}
                 </p>
               )}
             </div>
@@ -1958,7 +1955,7 @@ export default function Chat() {
                         className="text-center text-[11px] text-[var(--muted-foreground)]/70 py-1.5"
                         title={fullDatetime}
                       >
-                        {msg.content}
+                        {emojiText(msg.content ?? '')}
                       </div>
                     </div>
                   )
@@ -2004,7 +2001,7 @@ export default function Chat() {
                       >
                         {!isSelf && conv.conversation_type === ConversationType.GROUP && (
                           <div className="text-xs text-[var(--muted-foreground)] mb-0.5">
-                            {sender.nickname}
+                            {emojiText(sender.nickname)}
                           </div>
                         )}
                         {msg.reply_context &&
@@ -2013,7 +2010,7 @@ export default function Chat() {
                               const rc = JSON.parse(msg.reply_context)
                               return (
                                 <div className="text-xs bg-[var(--muted)] rounded-lg px-2 py-1 mb-0.5 max-w-[65%] truncate">
-                                  {rc.senderNickname}: {rc.contentPreview}
+                                  {emojiText(`${rc.senderNickname ?? ''}: ${rc.contentPreview ?? ''}`)}
                                 </div>
                               )
                             } catch {
@@ -2101,7 +2098,9 @@ export default function Chat() {
                               <FileIcon size={20} className="text-[var(--muted-foreground)]" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <div className="text-sm font-medium truncate">{lm.content || ''}</div>
+                              <div className="text-sm font-medium truncate">
+                                {emojiText(lm.content ?? '')}
+                              </div>
                               {lm.send_state === 1 ? (
                                 <div className="text-xs text-red-500 mt-0.5">
                                   {translate('failed_to_send')}
@@ -2132,12 +2131,7 @@ export default function Chat() {
                           onContextMenu={(e) => handleLocalContextMenu(e, lm)}
                         >
                           {lm.msg_type === MessageType.MARKDOWN ? (
-                            <Markdown
-                              remarkPlugins={REMARK_PLUGINS}
-                              urlTransform={safeUrlTransform}
-                            >
-                              {lm.content || ''}
-                            </Markdown>
+                            <MessageMarkdown>{lm.content ?? ''}</MessageMarkdown>
                           ) : lm.msg_type === MessageType.TEXT && lm.content ? (
                             <RichText
                               text={lm.content}
@@ -2150,7 +2144,7 @@ export default function Chat() {
                               }}
                             />
                           ) : (
-                            lm.content
+                            emojiText(lm.content ?? '')
                           )}
                         </div>
                       )}
@@ -2228,10 +2222,12 @@ export default function Chat() {
                   <span className="flex-1 truncate">
                     {editingMsg
                       ? translate('edit_message')
-                      : `${translate('reply')} ${getUserDisplay(replyTo!.sender_id).nickname}`}
+                      : emojiText(
+                          `${translate('reply')} ${getUserDisplay(replyTo!.sender_id).nickname}`
+                        )}
                     {': '}
                     <span className="text-[var(--foreground)]">
-                      {(editingMsg || replyTo)?.content?.slice(0, 50)}
+                      {emojiText((editingMsg || replyTo)?.content ?? '')}
                     </span>
                   </span>
                   <button
@@ -2245,7 +2241,7 @@ export default function Chat() {
               )}
 
               {/* Textarea */}
-              <textarea
+              <EmojiTextarea
                 ref={inputRef}
                 value={input}
                 onChange={(e) => {

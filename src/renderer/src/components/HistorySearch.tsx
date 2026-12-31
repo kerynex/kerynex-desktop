@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { emojiText } from '@/lib/emoji'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { t as translate } from '@/lib/i18n'
 import type { MessageItem } from '@/lib/stores/message-store'
@@ -105,10 +106,11 @@ export function HistorySearch({ conversationId, messages, onClose, onLocate }: P
           }}
         >
           <span className="block text-xs text-[var(--muted-foreground)]">
-            {getUserDisplay(row.sender_id).nickname} · {new Date(row.created_at).toLocaleString()}
+            {emojiText(getUserDisplay(row.sender_id).nickname)} ·{' '}
+            {new Date(row.created_at).toLocaleString()}
           </span>
           <span className={expanded === row.message_id ? 'whitespace-pre-wrap break-words' : 'line-clamp-2 break-words'}>
-            {row.content}
+            {emojiText(row.content ?? '')}
           </span>
         </button>
       ))}

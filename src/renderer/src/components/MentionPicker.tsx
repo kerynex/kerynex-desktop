@@ -4,6 +4,7 @@ import { AtSign } from 'lucide-react'
 import { useFloatingPopover } from '@/hooks/useFloatingPopover'
 import Avatar from '@/components/Avatar'
 import { resolveUserBadge } from '@/lib/avatar-utils'
+import { emojiText } from '@/lib/emoji'
 import { t as translate } from '@/lib/i18n'
 
 export interface MentionOption {
@@ -133,7 +134,9 @@ export default function MentionPicker({ members, filter, onSelect, onClose, anch
                 />
               )}
               <div className="flex-1 min-w-0 flex items-center gap-2">
-                <span className="text-[13px] truncate">{m.isAll ? translate('everyone') : m.nickname}</span>
+                <span className="text-[13px] truncate">
+                  {m.isAll ? translate('everyone') : emojiText(m.nickname)}
+                </span>
                 {m.isAll && (
                   <span className="text-[11px] text-[var(--muted-foreground)] shrink-0 truncate">
             {translate('notify_all_members')}
