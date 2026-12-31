@@ -16,7 +16,7 @@ Start a message with `/md ` to send Markdown. Replies and mentions keep their pl
 
 **Toolchain** · Node.js 24 / 26 · pnpm 10.18.3 · Buf CLI
 
-Check out [kerynex-proto v0.1.1](https://github.com/kerynex/kerynex-proto/tree/v0.1.1) at `../kerynex-proto/`. Run these commands from `kerynex-desktop/`.
+Check out [kerynex-proto v0.3.0](https://github.com/kerynex/kerynex-proto/tree/v0.3.0) at `../kerynex-proto/`. Run these commands from `kerynex-desktop/`.
 
 ```sh
 pnpm install --frozen-lockfile
