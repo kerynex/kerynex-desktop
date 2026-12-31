@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { ArrowUp, MessagesSquare, Paperclip, Reply, Send, X } from 'lucide-react'
 import { MessageType } from '@gen/shared/v1/message_pb'
+import { emojiText } from '@/lib/emoji'
 import { t } from '@/lib/i18n'
 import { messageClient } from '@/lib/network/rpc-client'
 import { envelopeToMessageItem } from '@/lib/message-envelope'
@@ -170,7 +171,7 @@ export default function ThreadPanel({
     <article key={m.message_id} data-thread-id={m.message_id} className="min-w-0 rounded-lg py-2">
       <div className="flex items-center gap-2 mb-1 text-xs text-[var(--muted-foreground)]">
         <strong className="truncate text-[var(--foreground)]">
-          {getUser(m.sender_id).nickname}
+          {emojiText(getUser(m.sender_id).nickname)}
         </strong>
         <time className="ml-auto shrink-0">
           {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -265,7 +266,7 @@ export default function ThreadPanel({
           <div className="flex text-xs text-[var(--muted-foreground)]">
             <span className="truncate">
               {parent
-                ? t('reply') + ' ' + getUser(parent.sender_id).nickname + ' · #' + parentId
+                ? emojiText(t('reply') + ' ' + getUser(parent.sender_id).nickname + ' · #' + parentId)
                 : t('thread_missing')}
             </span>
             {parentId !== root && (
