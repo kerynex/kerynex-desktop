@@ -33,7 +33,9 @@ jobs:
             target: win
           - os: ubuntu-latest
             target: linux
-    runs-on: ${{ matrix.os }}
+    # Keep the required check names stable. Build and verify both macOS
+    # architectures on Intel while hosted arm64 capacity is constrained.
+    runs-on: ${{ matrix.target == 'mac' && 'macos-26-intel' || matrix.os }}
     defaults:
       run:
         shell: bash
