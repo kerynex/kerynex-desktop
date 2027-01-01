@@ -2465,7 +2465,7 @@ export default function Chat() {
           onContextMenu={(e, msg) => handleContextMenu(e, msg, msg.sender_id === myId)}
         />
       )}
-      {safetyTarget && safetyTarget.conversation_id===selectedId && <MessageSafety msg={safetyTarget} own={safetyTarget.sender_id===myId} onClose={()=>setSafetyTarget(null)}/>}
+      {safetyTarget && safetyTarget.conversation_id===selectedId && <MessageSafety key={safetyTarget.message_id} msg={safetyTarget} candidates={messages} own={safetyTarget.sender_id===myId} onClose={()=>setSafetyTarget(null)}/>}
       {showDetail && <ChatDetailPanel onClose={() => setShowDetail(false)} />}
       {contextMenu && (
         <MessageContextMenu

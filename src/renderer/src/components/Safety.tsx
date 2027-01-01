@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { ShieldCheck } from 'lucide-react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Paperclip, ShieldCheck } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
-import { safetyClient, agentClient, getApiBaseUrl } from '@/lib/network/rpc-client'
+import { safetyClient, agentClient, messageClient, getApiBaseUrl } from '@/lib/network/rpc-client'
 import { useAuthStore } from '@/lib/stores/auth-store'
+import { envelopeToMessageItem } from '@/lib/message-envelope'
 import type { MessageItem } from '@/lib/stores/message-store'
 import type { SafetyCase, AgentGrant } from '@gen/api/v1/safety_service_pb'
 import { MessageType } from '@gen/shared/v1/message_pb'
@@ -61,10 +62,12 @@ function useAction() {
 
 export function MessageSafety({
   msg,
+  candidates = [],
   own,
   onClose
 }: {
   msg: MessageItem
+  candidates?: MessageItem[]
   own: boolean
   onClose: () => void
 }) {
@@ -76,12 +79,25 @@ export function MessageSafety({
   const [recipient, setRecipient] = useState('')
   const [include, setInclude] = useState(false)
   const [done, setDone] = useState(false)
-  const attachment = [
-    MessageType.IMAGE,
-    MessageType.FILE,
-    MessageType.AUDIO,
-    MessageType.VIDEO
-  ].includes(msg.msg_type)
+  const [choices] = useState(() => [
+    msg,
+    ...candidates
+      .filter(
+        (m) =>
+          m.conversation_id === msg.conversation_id &&
+          m.sender_id === msg.sender_id &&
+          m.message_id !== msg.message_id &&
+          /^[1-9]\d*$/.test(m.message_id) &&
+          m.msg_type !== MessageType.RECALLED &&
+          m.msg_type !== MessageType.GROUP
+      )
+      .reverse()
+  ])
+  const [ids, setIds] = useState([msg.message_id])
+  const selected = choices.filter((m) => ids.includes(m.message_id))
+  const isMedia = (m: MessageItem) =>
+    [MessageType.IMAGE, MessageType.FILE, MessageType.AUDIO, MessageType.VIDEO].includes(m.msg_type)
+  const attachment = selected.some(isMedia)
   const target = { conversationId: BigInt(msg.conversation_id), messageId: BigInt(msg.message_id) }
   useEffect(() => {
     ref.current?.showModal()
@@ -95,15 +111,42 @@ export function MessageSafety({
         setRecipient(info.agent.user.nickname + ' @' + info.agent.user.username)
         return
       }
-      const res = await safetyClient.grantAgentAccess({
-        ...target,
-        agentId,
-        ttlSeconds: 3600,
-        includeAttachment: include
-      })
-      setStatus(
-        tr('Shared for one hour. Grant #', '已授权一小时，授权编号 #') + String(res.grant?.grantId)
-      )
+      if (!selected.length || (attachment && !include)) return
+      const granted: string[] = []
+      try {
+        for (const item of selected) {
+          const messageId = BigInt(item.message_id)
+          const { message } = await messageClient.getMessage({
+            conversationId: target.conversationId,
+            messageId
+          })
+          if (
+            !message ||
+            message.senderId !== msg.sender_id ||
+            message.messageId !== messageId ||
+            message.conversationId !== target.conversationId ||
+            message.body?.type !== item.msg_type ||
+            Number(message.updatedAt ?? 0) !== (item.updated_at ?? 0)
+          )
+            throw Error()
+          const res = await safetyClient.grantAgentAccess({
+            conversationId: target.conversationId,
+            messageId,
+            agentId,
+            ttlSeconds: 3600,
+            includeAttachment: isMedia(item) && include
+          })
+          if (!res.grant?.grantId) throw Error()
+          granted.push('#' + item.message_id)
+        }
+        setStatus(tr('Shared for one hour: ', '已授权一小时，消息 ') + granted.join(', '))
+      } catch {
+        setStatus(
+          tr('Stopped. Confirmed messages: ', '已停止，确认获授权的消息 ') +
+            (granted.join(', ') || '—') +
+            tr('. Check Settings before retrying.', '。请先在设置核对授权再重试。')
+        )
+      }
     } else {
       const res = await safetyClient.reportMessage({ ...target, reason, detail })
       setStatus(tr('Report filed. Case #', '举报已受理，工单 #') + String(res.receipt?.caseId))
@@ -114,18 +157,65 @@ export function MessageSafety({
     <dialog
       ref={ref}
       aria-labelledby="safety-title"
-      onCancel={onClose}
+      onCancel={(e) => {
+        if (busy) e.preventDefault()
+        else onClose()
+      }}
       className="m-auto rounded-xl bg-[var(--background)] text-[var(--foreground)] p-6 shadow-xl w-[410px] max-w-[90vw] backdrop:bg-black/40"
     >
       <div className="space-y-3 text-sm">
         <h2 id="safety-title" className="font-semibold text-base">
-          {own ? tr('Share with an agent', '授权给 Agent') : tr('Report message', '举报消息')} #
-          {msg.message_id}
+          {own
+            ? tr('Share with an agent', '授权给 Agent')
+            : tr('Report message', '举报消息') + ' #' + msg.message_id}
         </h2>
         <p className="break-all text-xs">{getApiBaseUrl()}</p>
         {!done &&
           (own ? (
             <>
+              <fieldset disabled={busy} className="space-y-2">
+                <legend className="font-medium">
+                  {tr('Selected messages', '已选消息')} · {selected.length}
+                </legend>
+                <div className="max-h-40 overflow-auto rounded-lg border p-2 space-y-1">
+                  {(recipient ? selected : choices).map((item) => (
+                    <label className="flex gap-2 items-center" key={item.message_id}>
+                      {choices.length > 1 && !recipient && (
+                        <input
+                          type="checkbox"
+                          checked={ids.includes(item.message_id)}
+                          onChange={(e) => {
+                            setIds(
+                              e.target.checked
+                                ? [...ids, item.message_id]
+                                : ids.filter((id) => id !== item.message_id)
+                            )
+                            setInclude(false)
+                          }}
+                        />
+                      )}
+                      <span className="shrink-0 text-xs">#{item.message_id}</span>
+                      <span className="truncate">
+                        {isMedia(item) && (
+                          <Paperclip aria-hidden className="inline mr-1" size={14} />
+                        )}
+                        <bdi>{item.content || MessageType[item.msg_type]}</bdi>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {recipient && (
+                  <button
+                    className={button}
+                    onClick={() => {
+                      setRecipient('')
+                      setInclude(false)
+                    }}
+                  >
+                    {tr('Edit selection', '重新选择')}
+                  </button>
+                )}
+              </fieldset>
               <label>
                 {tr('Agent user ID in this chat', '本会话中的 Agent 用户 ID')}
                 <input
@@ -147,14 +237,15 @@ export function MessageSafety({
               )}
               <p>
                 {tr(
-                  'This agent and its operator can receive this message for one hour. They may use an external AI and retain copies. Revoke future access in Settings. Other replies stay private.',
-                  '仅授权这一条消息，时长一小时。Agent 运营方可能调用外部 AI 并保留副本。可在设置撤销后续访问，不含话题其他回复。'
+                  'This agent and its operator can receive only the selected messages for one hour. They may use an external AI and retain copies. Revoke future access in Settings. Other replies stay private.',
+                  '仅授权选中消息，时长一小时。Agent 运营方可能调用外部 AI 并保留副本。可在设置撤销后续访问，不含话题其他回复。'
                 )}
               </p>
               {attachment && (
                 <label>
                   <input
                     type="checkbox"
+                    disabled={busy}
                     checked={include}
                     onChange={(e) => setInclude(e.target.checked)}
                   />{' '}
@@ -193,7 +284,7 @@ export function MessageSafety({
           ))}
         <p role="status">{status}</p>
         <div className="flex justify-end gap-2">
-          <button className={button} onClick={onClose}>
+          <button className={button} disabled={busy} onClick={onClose}>
             {tr('Close', '关闭')}
           </button>
           {!done && (
@@ -202,7 +293,8 @@ export function MessageSafety({
               disabled={
                 busy ||
                 (own &&
-                  (!/^[1-9]\d{0,9}$/.test(agent) ||
+                  (selected.length === 0 ||
+                    !/^[1-9]\d{0,9}$/.test(agent) ||
                     Number(agent) > 2147483647 ||
                     (attachment && !include)))
               }
@@ -224,18 +316,47 @@ export function MessageSafety({
 export default function Safety() {
   const { tr, caseLabel, busy, run, status, setStatus } = useAction()
   const [cases, setCases] = useState<SafetyCase[]>([])
+  const [source, setSource] = useState<{ grant: bigint; text: string }>()
   const [grants, setGrants] = useState<AgentGrant[]>([])
   const [detail, setDetail] = useState('')
   const [challenge, setChallenge] = useState('')
   const [code, setCode] = useState('')
   const [confirm, setConfirm] = useState(false)
+  async function viewSource(g: AgentGrant) {
+    setSource(undefined)
+    try {
+      const { message } = await messageClient.getMessage({
+        conversationId: g.conversationId,
+        messageId: g.messageId
+      })
+      if (
+        !message?.body ||
+        message.messageId !== g.messageId ||
+        message.conversationId !== g.conversationId ||
+        message.senderId !== g.ownerId ||
+        message.body.type === MessageType.RECALLED
+      )
+        throw Error()
+      const item = envelopeToMessageItem(message)
+      setSource({ grant: g.grantId, text: item.content || MessageType[item.msg_type] })
+    } catch {
+      setStatus(
+        tr(
+          'Source unavailable. Refresh access and try again.',
+          '来源不可用，请刷新授权记录后重试。'
+        )
+      )
+    }
+  }
   async function refresh() {
+    setSource(undefined)
     const [a, b] = await Promise.all([safetyClient.listCases({}), safetyClient.listAgentGrants({})])
     setCases(a.cases)
     setGrants(b.grants)
   }
+  const loadInitial = useEffectEvent(() => void run(refresh))
   useEffect(() => {
-    void run(refresh)
+    loadInitial()
   }, [])
   return (
     <div className="space-y-4 p-6 text-sm overflow-y-auto h-full">
@@ -262,18 +383,27 @@ export default function Safety() {
           Agent #{g.agentId} · {String(g.conversationId)} / #{String(g.messageId)}{' '}
           {g.includeAttachment && tr(' + file', '含附件')} ·{' '}
           {new Date(Number(g.expiresAt)).toLocaleString()}{' '}
+          <button className={button} disabled={busy} onClick={() => void run(() => viewSource(g))}>
+            {tr('View source', '查看来源')}
+          </button>
           <button
             className={button}
             disabled={busy}
             onClick={() =>
               void run(async () => {
                 await safetyClient.revokeAgentAccess({ grantId: g.grantId })
+                setGrants((rows) => rows.filter((row) => row.grantId !== g.grantId))
                 await refresh()
               })
             }
           >
             {tr('Revoke', '撤销')}
           </button>
+          {source?.grant === g.grantId && (
+            <p className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words" dir="auto">
+              {source.text}
+            </p>
+          )}
         </div>
       ))}
       {grants.length > 0 && grants.length % 50 === 0 && (
@@ -309,7 +439,9 @@ export default function Safety() {
         onClick={() =>
           void run(async () => {
             const result = await safetyClient.contactSupport({ detail: detail.trim() })
-            setStatus(tr('Request received. Case #', '已受理，工单 #') + String(result.receipt?.caseId))
+            setStatus(
+              tr('Request received. Case #', '已受理，工单 #') + String(result.receipt?.caseId)
+            )
             setDetail('')
             await refresh()
           })
