@@ -476,8 +476,8 @@ export default function Safety() {
       <h3 className="text-red-500">{tr('Delete account', '注销账号')}</h3>
       <p>
         {tr(
-          'Permanent. All devices will be signed out. Your profile, contacts, tasks and saved Agent preferences are removed. Deletion queues your messages and uploads for removal. Other devices, external copies and backups may retain data.',
-          '注销不可恢复，将撤销所有设备登录并清除账号资料、联系人、任务和已保存的 Agent 偏好。注销后将排队清理本人消息和上传文件，其他设备、外部副本与备份可能保留数据。'
+          'Permanent. All devices will be signed out. Your profile, contacts, tasks and saved Agent preferences are removed. Deletion queues your messages and uploads for removal. Other devices, external copies and backups may retain data. Keep the receipt in the deletion notice to check cleanup on your service website.',
+          '注销不可恢复，将撤销所有设备登录并清除账号资料、联系人、任务和已保存的 Agent 偏好。注销后将排队清理本人消息和上传文件，其他设备、外部副本与备份可能保留数据。请保留注销通知中的回执，前往服务官网查询清理结果。'
         )}
       </p>
       {!challenge ? (
