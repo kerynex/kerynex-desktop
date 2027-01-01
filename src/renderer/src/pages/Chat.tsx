@@ -1,5 +1,6 @@
 import { attachmentBody } from '@/lib/attachment-body'
 import { MessageSafety } from '@/components/Safety'
+import TaskPanel from '@/components/TaskPanel'
 import ThreadPanel from '@/components/ThreadPanel'
 import { historyPage, mergeHistory } from '@/lib/history-page'
 import { isGroupConversation } from '@/lib/conversation-utils'
@@ -551,7 +552,7 @@ export default function Chat() {
     isSelf: boolean
     pos: { x: number; y: number }
   } | null>(null)
-  const [safetyTarget,setSafetyTarget] = useState<MessageItem | null>(null)
+  const [safetyTarget, setSafetyTarget] = useState<MessageItem | null>(null)
   const [replyTo, setReplyTo] = useState<MessageItem | null>(null)
   const [editingMsg, setEditingMsg] = useState<MessageItem | null>(null)
   const [editingSaving, setEditingSaving] = useState(false)
@@ -1964,6 +1965,12 @@ export default function Chat() {
           </div>
         </header>
 
+        <TaskPanel
+          key={myId + ':' + selectedId}
+          conversation={selectedId}
+          owner={myId}
+          open={openThread}
+        />
         {searchChat && searchChat === selectedId && (
           <HistorySearch
             key={searchChat}
@@ -2465,7 +2472,15 @@ export default function Chat() {
           onContextMenu={(e, msg) => handleContextMenu(e, msg, msg.sender_id === myId)}
         />
       )}
-      {safetyTarget && safetyTarget.conversation_id===selectedId && <MessageSafety key={safetyTarget.message_id} msg={safetyTarget} candidates={messages} own={safetyTarget.sender_id===myId} onClose={()=>setSafetyTarget(null)}/>}
+      {safetyTarget && safetyTarget.conversation_id === selectedId && (
+        <MessageSafety
+          key={safetyTarget.message_id}
+          msg={safetyTarget}
+          candidates={messages}
+          own={safetyTarget.sender_id === myId}
+          onClose={() => setSafetyTarget(null)}
+        />
+      )}
       {showDetail && <ChatDetailPanel onClose={() => setShowDetail(false)} />}
       {contextMenu && (
         <MessageContextMenu
