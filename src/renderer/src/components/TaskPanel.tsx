@@ -43,7 +43,13 @@ export default function TaskPanel({
   const alive = useRef(false)
   useEffect(() => {
     alive.current = true
+    const refresh = () => setRevision((n) => n + 1)
+    window.addEventListener('kerynex:grants-changed', refresh)
     let ignore = false
+    let refreshGrantsAt = 0
+    let sources: AgentGrant[] = []
+    const controller = new AbortController()
+    const options = { signal: controller.signal, timeoutMs: 15000 }
     let timer: ReturnType<typeof setTimeout>
     async function load() {
       if (!owner || !/^\d+$/.test(conversation)) return
@@ -52,31 +58,36 @@ export default function TaskPanel({
         const list: TaskSnapshot[] = []
         let beforeId = 0n
         do {
-          const page = await taskClient.listTasks({ conversationId, beforeId })
+          const page = await taskClient.listTasks({ conversationId, beforeId }, options)
           if (ignore) return
           list.push(
             ...page.tasks.filter((t) => t.ownerId === owner && t.conversationId === conversationId)
           )
+          if (page.nextBeforeId < 0n || (beforeId && page.nextBeforeId >= beforeId)) throw Error()
           beforeId = page.nextBeforeId
         } while (beforeId)
         setTasks(list)
-        const sources: AgentGrant[] = []
-        beforeId = 0n
-        for (;;) {
-          const page = await safetyClient.listAgentGrants({ beforeId })
-          if (ignore) return
-          sources.push(
-            ...page.grants.filter(
-              (g) =>
-                g.ownerId === owner &&
-                g.conversationId === conversationId &&
-                !list.some((t) => t.taskId === g.grantId)
+        // Active tasks refresh frequently. Fetch account-wide grants less often.
+        if (Date.now() >= refreshGrantsAt) {
+          beforeId = 0n
+          sources = []
+          for (;;) {
+            const page = await safetyClient.listAgentGrants({ beforeId }, options)
+            if (ignore) return
+            sources.push(
+              ...page.grants.filter(
+                (g) => g.ownerId === owner && g.conversationId === conversationId
+              )
             )
-          )
-          if (page.grants.length < 50) break
-          beforeId = page.grants[49].grantId
+            if (page.grants.length < 50) break
+            const next = page.grants[49].grantId
+            if (next <= 0n || (beforeId && next >= beforeId)) throw Error()
+            beforeId = next
+          }
+          refreshGrantsAt = Date.now() + 12000
         }
-        setGrants(sources)
+        const started = new Set(list.map((t) => t.taskId))
+        setGrants(sources.filter((g) => !started.has(g.grantId)))
         setOffline(false)
         if (!ignore)
           timer = setTimeout(load, list.some((t) => t.state <= TaskState.APPROVED) ? 2500 : 12000)
@@ -91,6 +102,8 @@ export default function TaskPanel({
     return () => {
       alive.current = false
       ignore = true
+      controller.abort()
+      window.removeEventListener('kerynex:grants-changed', refresh)
       clearTimeout(timer)
     }
   }, [conversation, owner, revision])

@@ -139,8 +139,10 @@ export function MessageSafety({
           if (!res.grant?.grantId) throw Error()
           granted.push('#' + item.message_id)
         }
+        window.dispatchEvent(new Event('kerynex:grants-changed'))
         setStatus(tr('Shared for one hour: ', '已授权一小时，消息 ') + granted.join(', '))
       } catch {
+        if (granted.length) window.dispatchEvent(new Event('kerynex:grants-changed'))
         setStatus(
           tr('Stopped. Confirmed messages: ', '已停止，确认获授权的消息 ') +
             (granted.join(', ') || '—') +
@@ -392,6 +394,7 @@ export default function Safety() {
             onClick={() =>
               void run(async () => {
                 await safetyClient.revokeAgentAccess({ grantId: g.grantId })
+                window.dispatchEvent(new Event('kerynex:grants-changed'))
                 setGrants((rows) => rows.filter((row) => row.grantId !== g.grantId))
                 await refresh()
               })
