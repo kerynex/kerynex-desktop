@@ -194,7 +194,7 @@ export default function ThreadPanel({
           className="block mb-1 text-xs text-[var(--muted-foreground)] hover:underline"
           onClick={() => setJump(m.reply_to_message_id)}
         >
-          ↪ #{m.reply_to_message_id}
+          ↪ {t('thread_jump')} #{m.reply_to_message_id}
         </button>
       )}
       {m.msg_type === MessageType.RECALLED ? (
