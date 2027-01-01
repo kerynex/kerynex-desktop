@@ -1,5 +1,6 @@
 import { attachmentBody } from '@/lib/attachment-body'
 import { MessageSafety } from '@/components/Safety'
+import Workspace from '@/components/Workspace'
 import TaskPanel from '@/components/TaskPanel'
 import ThreadPanel from '@/components/ThreadPanel'
 import { historyPage, mergeHistory } from '@/lib/history-page'
@@ -530,6 +531,7 @@ export default function Chat() {
       target
     })
   }
+  const citation = useRef<MessageItem | null>(null)
   const readingAnchor = useRef<string | null>(null)
   const followNewest = useRef(true)
   const [showDetail, setShowDetail] = useState(false)
@@ -578,7 +580,10 @@ export default function Chat() {
   useEffect(() => {
     setShowDetail(false)
     setSafetyTarget(null)
-    setThread(null)
+    const pending = citation.current
+    citation.current = null
+    if (pending && pending.conversation_id === selectedId) openThread(pending)
+    else setThread(null)
     setReplyTo(null)
     setEditingMsg(null)
     setSearchChat(null)
@@ -1869,6 +1874,14 @@ export default function Chat() {
           </div>
           <p className="chat-empty-title">{translate('select_a_conversation_to_start')}</p>
           <p className="chat-empty-sub">{translate('choose_a_conversation_on_the')}</p>
+          <Workspace
+            key={myId}
+            chat=""
+            locate={(message) => {
+              citation.current = message
+              useConversationStore.getState().selectConversation(message.conversation_id)
+            }}
+          />
         </div>
       </div>
     )
@@ -1940,6 +1953,17 @@ export default function Chat() {
             </div>
           </div>
           <div className="titlebar-no-drag flex items-center gap-1">
+            <Workspace
+              key={myId + ':' + selectedId}
+              chat={selectedId}
+              locate={(message) => {
+                if (message.conversation_id === selectedId) openThread(message)
+                else {
+                  citation.current = message
+                  useConversationStore.getState().selectConversation(message.conversation_id)
+                }
+              }}
+            />
             <button
               className="p-2 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
               title={translate('search_chat_history')}

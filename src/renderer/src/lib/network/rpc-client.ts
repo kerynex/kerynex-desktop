@@ -15,6 +15,7 @@ import { SyncService } from '@gen/api/v1/sync_service_pb'
 import { ConversationService } from '@gen/api/v1/conversation_service_pb'
 import { ContactService } from '@gen/api/v1/contact_service_pb'
 import { TaskService } from '@gen/api/v1/task_service_pb'
+import { WorkspaceService } from '@gen/api/v1/workspace_service_pb'
 import { SafetyService } from '@gen/api/v1/safety_service_pb'
 import { MessageService } from '@gen/api/v1/message_service_pb'
 import { GroupService } from '@gen/api/v1/group_service_pb'
@@ -274,6 +275,7 @@ export const syncClient = createClient(SyncService, transport)
 export const conversationClient = createClient(ConversationService, transport)
 export const contactClient = createClient(ContactService, transport)
 export const taskClient = createClient(TaskService, transport)
+export const workspaceClient = createClient(WorkspaceService, transport)
 export const safetyClient = createClient(SafetyService, transport)
 export const messageClient = createClient(MessageService, transport)
 export const groupClient = createClient(GroupService, transport)
