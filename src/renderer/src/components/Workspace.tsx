@@ -1,3 +1,5 @@
+import { workspaceSignal } from '@/lib/network/workspace-session'
+import { FollowUps, AddFollow } from './FollowUps'
 import { ChatTools, SourceActions } from './ChatTools'
 import { useEffect, useRef, useState } from 'react'
 import { Layers, X } from 'lucide-react'
@@ -15,7 +17,7 @@ import type {
 
 const field = 'min-w-0 rounded-lg border bg-transparent px-3 py-2'
 const action = 'rounded-lg px-3 py-2 hover:bg-[var(--muted)] border disabled:opacity-50'
-type Page = 'find' | 'unread' | 'drafts' | 'memory'
+type Page = 'find' | 'unread' | 'follow' | 'drafts' | 'memory'
 export default function Workspace({
   chat,
   locate
@@ -27,6 +29,13 @@ export default function Workspace({
   const t = (en: string, zh: string) => (locale === 'en' ? en : zh)
   const title = t('Workspace', '工作区')
   const [page, setPage] = useState<Page | null>(null)
+  useEffect(() => {
+    if (!page) return
+    const account = workspaceSignal()
+    const close = () => setPage(null)
+    account.addEventListener('abort', close, { once: true })
+    return () => account.removeEventListener('abort', close)
+  }, [page])
   return (
     <>
       <button
@@ -65,8 +74,8 @@ export default function Workspace({
               </button>
             </header>
             <nav className="flex gap-1">
-              {(['find', 'unread', 'drafts', 'memory'] as const)
-                .slice(0, chat ? 4 : 2)
+              {(['find', 'unread', 'follow', 'drafts', 'memory'] as const)
+                .slice(0, chat ? 5 : 3)
                 .map((key, i) => (
                   <button
                     key={key}
@@ -78,6 +87,7 @@ export default function Workspace({
                       [
                         t('Search', '跨会话检索'),
                         t('Unread', '未读摘要'),
+                        t('Follow-ups', '个人跟进'),
                         t('Drafts', '成果版本'),
                         t('Memory', '记忆')
                       ][i]
@@ -117,6 +127,7 @@ function Panel({
   const [query, setQuery] = useState('')
   const [sender, setSender] = useState('')
   const [thread, setThread] = useState('')
+  const [reminders, setReminders] = useState(false)
   const [tools, setTools] = useState(false)
   const [organize, setOrganize] = useState(false)
   const [local, setLocal] = useState(false)
@@ -201,7 +212,7 @@ function Panel({
         }
       }
     }
-    timer = setTimeout(load, 220)
+    if (page !== 'follow') timer = setTimeout(load, 220)
     return () => {
       c.abort()
       clearTimeout(timer)
@@ -223,7 +234,7 @@ function Panel({
     visibility,
     edit
   ])
-  async function open(row: { conversationId: bigint; messageId: bigint }) {
+  async function open(row: { conversationId: bigint; messageId: bigint; threadRootId?: bigint }) {
     const c = current.current
     try {
       const { message } = await messageClient.getMessage(
@@ -235,6 +246,7 @@ function Panel({
         message.body.type === MessageType.RECALLED ||
         message.conversationId !== row.conversationId ||
         message.messageId !== row.messageId ||
+        (!!row.threadRootId && (message.threadRootId || message.messageId) !== row.threadRootId) ||
         !conversations.some((x) => x.conversation_id === String(row.conversationId))
       )
         throw Error()
@@ -244,6 +256,7 @@ function Panel({
         setHits(undefined)
         setRevisions(undefined)
         setFailed(true)
+        if (page === 'follow') setRevision((v) => v + 1)
       }
     }
   }
@@ -284,19 +297,42 @@ function Panel({
   }
   return (
     <div className="space-y-3">
+      {page === 'follow' && (
+        <FollowUps key={chat + '/' + visibility + '/' + revision} chat={chat} open={open} t={t} />
+      )}
       {failed && (
         <p role="alert">
           {t(
             'Access or version changed. Refresh before trying again.',
             '访问失败或版本已变化，请刷新后重试。'
           )}{' '}
-          <button className={action} onClick={() => setRevision((v) => v + 1)}>
+          <button
+            className={action}
+            onClick={() => {
+              setFailed(false)
+              setRevision((v) => v + 1)
+            }}
+          >
             {t('Refresh', '刷新')}
           </button>
         </p>
       )}
       {page === 'find' && (
         <>
+          {view === 'inbox' && (
+            <details onToggle={(e) => setReminders(e.currentTarget.open)}>
+              <summary className="cursor-pointer">{t('Personal reminders', '个人提醒')}</summary>
+              {reminders && (
+                <FollowUps
+                  key={(local ? chat : '') + '/' + visibility}
+                  initialView="inbox"
+                  chat={local ? chat : ''}
+                  t={t}
+                  open={open}
+                />
+              )}
+            </details>
+          )}
           <div className="flex flex-wrap gap-2 items-center" onChange={() => setBefore(0n)}>
             <select
               className={field}
@@ -423,17 +459,22 @@ function Panel({
             />
           ) : (
             hits.hits.map((h) => (
-              <button
+              <div
+                className="flex gap-2 items-center"
                 key={String(h.conversationId) + '/' + h.messageId}
-                className="block w-full rounded-lg border px-3 py-2 text-left hover:bg-[var(--muted)] break-words"
-                onClick={() => void open(h)}
               >
-                <span className="block text-xs opacity-70">
-                  #{h.senderId} · {String(h.conversationId)} / {String(h.messageId)} ·{' '}
-                  {new Date(Number(h.createdAt)).toLocaleString()}
-                </span>
-                <bdi>{h.excerpt}</bdi>
-              </button>
+                <button
+                  className="block w-full rounded-lg border px-3 py-2 text-left hover:bg-[var(--muted)] break-words"
+                  onClick={() => void open(h)}
+                >
+                  <span className="block text-xs opacity-70">
+                    #{h.senderId} · {String(h.conversationId)} / {String(h.messageId)} ·{' '}
+                    {new Date(Number(h.createdAt)).toLocaleString()}
+                  </span>
+                  <bdi>{h.excerpt}</bdi>
+                </button>
+                <AddFollow t={t} source={h} />
+              </div>
             ))
           )}
           {!!before && (

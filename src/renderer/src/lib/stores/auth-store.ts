@@ -1,3 +1,4 @@
+import { resetWorkspaceSession } from '../network/workspace-session'
 import { create } from 'zustand'
 import { authClient, setApiBaseUrl } from '@/lib/network/rpc-client'
 import { logger } from '@/lib/logger'
@@ -27,6 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   userId: null,
 
   setLoggedIn: (userId, isNew = false) => {
+    resetWorkspaceSession()
     // Clear all in-memory stores before switching user
     useConversationStore.getState().setConversations([])
     useContactStore.getState().setContacts([])
@@ -40,6 +42,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async () => {
+    resetWorkspaceSession()
     try {
       await authClient.logout({})
     } catch (err) {
@@ -73,6 +76,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       logger.info('Auth', `Restoring session from userData: ${await window.api.getUserDataPath()}`)
       const result = await window.auth.checkSession()
       if (result.loggedIn && result.userId) {
+        resetWorkspaceSession()
         set({ isLoggedIn: true, userId: result.userId, isLoading: false })
         return
       }

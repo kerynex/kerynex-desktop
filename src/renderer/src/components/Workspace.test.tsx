@@ -4,6 +4,8 @@ import Workspace from './Workspace'
 import { MessageType } from '@gen/shared/v1/message_pb'
 
 const rpc = vi.hoisted(() => ({
+  listFollowUps: vi.fn(),
+  changeFollowUp: vi.fn(),
   setMessageMark: vi.fn(),
   findSources: vi.fn(),
   getMessage: vi.fn(),
@@ -97,4 +99,71 @@ it('scopes paging, marks and resets the cursor on filter changes', async () => {
       expect.objectContaining({ signal: expect.any(AbortSignal) })
     )
   )
+})
+
+it('keeps a local reminder edit on conflict and removes a lost source on refresh', async () => {
+  const source = { conversationId: 7n, messageId: 9n, excerpt: 'reserve seats' }
+  const item = { id: 51n, version: 5n, source }
+  rpc.listFollowUps
+    .mockResolvedValueOnce({ items: [item] })
+    .mockResolvedValueOnce({ items: [{ ...item, version: 6n }] })
+    .mockResolvedValue({ items: [] })
+  rpc.changeFollowUp.mockResolvedValue({ conflict: true })
+  render(<Workspace chat="7" locate={vi.fn()} />)
+  fireEvent.click(screen.getByLabelText('Workspace'))
+  fireEvent.click(screen.getByText('Follow-ups'))
+  await screen.findByText('reserve seats')
+  const time = '2099-02-01T09:30'
+  fireEvent.change(screen.getByLabelText('Local time'), { target: { value: time } })
+  fireEvent.click(screen.getByText('Set reminder'))
+  await screen.findByRole('alert')
+  expect(rpc.changeFollowUp.mock.calls[0][0]).toMatchObject({
+    version: 5n,
+    messageId: 9n,
+    conversationId: 7n,
+    action: 'reschedule',
+    dueAt: BigInt(new Date(time).getTime())
+  })
+  await screen.findByDisplayValue(time)
+  fireEvent.click(screen.getByText('Refresh'))
+  await screen.findByText('No follow-ups on this page')
+  expect(screen.queryByText('reserve seats')).toBeNull()
+})
+
+it('recovers reminders online and clears a pending reply on account switch', async () => {
+  const { resetWorkspaceSession } = await import('@/lib/network/workspace-session')
+  const source = { conversationId: 7n, messageId: 9n, threadRootId: 8n, excerpt: 'review this' }
+  rpc.listFollowUps
+    .mockRejectedValueOnce(new TypeError())
+    .mockResolvedValue({
+      items: [{ id: 1n, version: 3n, source, taskId: 2n, publicationPending: true }]
+    })
+  render(<Workspace chat="7" locate={vi.fn()} />)
+  fireEvent.click(screen.getByLabelText('Workspace'))
+  fireEvent.click(screen.getByText('Follow-ups'))
+  await screen.findByRole('alert')
+  fireEvent(window, new Event('online'))
+  await screen.findByText('Checking delivery automatically')
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.queryByText('Confirm and send to thread')).toBeNull()
+  resetWorkspaceSession()
+  await waitFor(() => expect(screen.queryByText('review this')).toBeNull())
+})
+
+it('rejects a mismatched reply target before navigating from a reminder', async () => {
+  const locate = vi.fn()
+  const source = { conversationId: 7n, messageId: 9n, threadRootId: 8n, excerpt: 'open this' }
+  rpc.listFollowUps
+    .mockResolvedValueOnce({ items: [{ id: 1n, version: 3n, source }] })
+    .mockResolvedValue({ items: [] })
+  rpc.getMessage.mockResolvedValue({
+    message: { ...source, threadRootId: 6n, body: { type: MessageType.TEXT } }
+  })
+  render(<Workspace chat="7" locate={locate} />)
+  fireEvent.click(screen.getByLabelText('Workspace'))
+  fireEvent.click(screen.getByText('Follow-ups'))
+  fireEvent.click(await screen.findByText('open this'))
+  await screen.findByRole('alert')
+  expect(locate).not.toHaveBeenCalled()
+  expect(screen.queryByText('open this')).toBeNull()
 })
