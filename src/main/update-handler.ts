@@ -1,3 +1,4 @@
+import { mainActivityClient } from './rpc-client'
 import { isPreviewMessage } from '../shared/conversation-preview'
 import { toBinary } from '@bufbuild/protobuf'
 import { encodeReactions } from '../shared/reactions'
@@ -30,6 +31,32 @@ import { translate } from '../shared/i18n'
 import { windowManager } from './window-manager'
 import { getNotificationPreferences } from './notification-preferences'
 import { sendToRenderers } from './realtime-events'
+
+const deliveries = new Map<string, Set<bigint>>()
+function queueDelivery(env: MessageEnvelope): void {
+  const me = getSessionUserId()
+  if (!me || me === env.senderId || !env.senderId || isGroupConversation(env.conversationId)) return
+  const key = me + ':' + env.conversationId
+  const existing = deliveries.get(key)
+  if (existing) {
+    existing.add(env.messageId)
+    return
+  }
+  const pending = new Set([env.messageId])
+  deliveries.set(key, pending)
+  setTimeout(async () => {
+    deliveries.delete(key)
+    const ids = [...pending]
+    while (ids.length && getSessionUserId() === me) {
+      await mainActivityClient
+        .confirmActivity(
+          { conversationId: env.conversationId, deliveredIds: ids.splice(0, 50) },
+          { timeoutMs: 5000 }
+        )
+        .catch(() => {})
+    }
+  }, 200)
+}
 
 function isGroupConversation(conversationId: bigint): boolean {
   return conversationId >> 32n === 0n
@@ -260,9 +287,10 @@ function envelopeToMessage(env: MessageEnvelope): Message {
     content = env.body.content.value.fallbackText || translate('message.card')
   else if (env.body?.content.case === 'stream') {
     const stream = env.body.content.value
-    content = stream.accumulatedText || (stream.phase === StreamPhase.ERROR ? translate('message.interrupted') : '')
-  }
-  else if (env.body?.content.case === 'group')
+    content =
+      stream.accumulatedText ||
+      (stream.phase === StreamPhase.ERROR ? translate('message.interrupted') : '')
+  } else if (env.body?.content.case === 'group')
     content = groupEventContent(env.body.content.value as GroupContent)
   else if (env.body?.content.case === 'recalled') content = translate('message.recalled')
 
@@ -365,6 +393,7 @@ export async function handleSnUpdate(
       const env = update.value as MessageEnvelope
       const msg = envelopeToMessage(env)
       repos.messages.upsert(msg)
+      queueDelivery(env)
       changed.messages = true
 
       if (env.body?.content.case === 'image') {
@@ -708,7 +737,11 @@ export async function handleNonSnUpdate(nonSnUpdate: NonSnUpdate): Promise<SyncC
         data: Array.from(toBinary(NonSnUpdateSchema, nonSnUpdate))
       })
     }
-  } else if (update.case === 'cardActionAnswer') {
+  } else if (
+    update.case === 'cardActionAnswer' ||
+    update.case === 'typing' ||
+    update.case === 'receiptsChanged'
+  ) {
     emitNonSnUiEvent({
       type: 'nonSnUpdate',
       data: Array.from(toBinary(NonSnUpdateSchema, nonSnUpdate))

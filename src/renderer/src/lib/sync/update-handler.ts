@@ -604,6 +604,10 @@ export async function handleSnUpdate(snUpdate: SnUpdate, isPush: boolean): Promi
 
 export async function handleNonSnUpdate(nonSnUpdate: NonSnUpdate): Promise<void> {
   const { update } = nonSnUpdate
+  if (update.case === 'typing' || update.case === 'receiptsChanged') {
+    window.dispatchEvent(new CustomEvent('kx-activity', { detail: nonSnUpdate }))
+    return
+  }
   if (!update.case || !update.value) return
 
   switch (update.case) {
