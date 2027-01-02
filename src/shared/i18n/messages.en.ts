@@ -1,6 +1,7 @@
 const messages = {
   official_agent: "Official Agent",
   group_chat: "Group chat",
+  group_admin: "Admin",
   group_owner: "Group owner",
   public: "Public",
   private: "Private",

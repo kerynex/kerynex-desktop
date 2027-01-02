@@ -1,3 +1,4 @@
+import { ChatTools, SourceActions } from './ChatTools'
 import { useEffect, useRef, useState } from 'react'
 import { Layers, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
@@ -116,6 +117,13 @@ function Panel({
   const [query, setQuery] = useState('')
   const [sender, setSender] = useState('')
   const [thread, setThread] = useState('')
+  const [tools, setTools] = useState(false)
+  const [organize, setOrganize] = useState(false)
+  const [local, setLocal] = useState(false)
+  const [view, setView] = useState('')
+  const [from, setFrom] = useState('')
+  const [until, setUntil] = useState('')
+  const [before, setBefore] = useState(0n)
   const [files, setFiles] = useState(false)
   const [agent, setAgent] = useState('')
   const [note, setNote] = useState('')
@@ -169,7 +177,11 @@ function Panel({
               senderId: Number(sender),
               filesOnly: files,
               threadRootId: BigInt(thread || '0'),
-              conversationId: thread ? BigInt(chat) : 0n,
+              conversationId: thread || local ? BigInt(chat) : 0n,
+              view,
+              fromAt: BigInt(from ? new Date(from).getTime() : 0),
+              untilAt: BigInt(until ? new Date(until).getTime() : 0),
+              beforeId: before,
               unreadOnly: page === 'unread'
             },
             opts
@@ -194,7 +206,23 @@ function Panel({
       c.abort()
       clearTimeout(timer)
     }
-  }, [chat, page, query, sender, thread, files, task, revision, visibility, edit])
+  }, [
+    chat,
+    page,
+    query,
+    sender,
+    thread,
+    local,
+    view,
+    from,
+    until,
+    before,
+    files,
+    task,
+    revision,
+    visibility,
+    edit
+  ])
   async function open(row: { conversationId: bigint; messageId: bigint }) {
     const c = current.current
     try {
@@ -269,33 +297,105 @@ function Panel({
       )}
       {page === 'find' && (
         <>
-          <input
-            autoFocus
-            className={field + ' w-full'}
-            value={query}
-            placeholder={t('Text or file name', '正文或文件名')}
-            onChange={(e) => setQuery(e.target.value)}
-            maxLength={128}
-          />
-          <div className="flex items-center gap-2">
-            <input
-              className={field + ' flex-1'}
-              placeholder={t('Sender ID', '发送人 ID')}
-              value={sender}
-              onChange={(e) => setSender(e.target.value.replace(/\D/g, ''))}
-            />
+          <div className="flex flex-wrap gap-2 items-center" onChange={() => setBefore(0n)}>
+            <select
+              className={field}
+              value={view}
+              aria-label={t('Filter', '筛选')}
+              onChange={(e) => setView(e.target.value)}
+            >
+              {Object.entries({
+                '': t('All messages', '全部消息'),
+                inbox: t('Inbox', '通知中心'),
+                mentions: t('Mentions', '提及我的'),
+                threads: t('My threads', '我参与的话题'),
+                saved: t('Saved', '收藏'),
+                pin: t('Pinned for me', '个人置顶'),
+                later: t('Later', '稍后处理'),
+                media: t('Media', '媒体'),
+                image: t('Images', '图片'),
+                video: t('Video', '视频'),
+                audio: t('Audio', '音频'),
+                file: t('Documents', '文件')
+              }).map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
             {chat && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={local}
+                  onChange={(e) => setLocal(e.target.checked)}
+                />{' '}
+                {t('This chat', '当前会话')}
+              </label>
+            )}
+            <button
+              className={action}
+              aria-pressed={organize}
+              onClick={() => setOrganize(!organize)}
+            >
+              {organize ? t('Finish selection', '结束多选') : t('Select & forward', '多选与转发')}
+            </button>
+            <button className={action} aria-expanded={tools} onClick={() => setTools(!tools)}>
+              {t('Preferences & groups', '偏好与群管理')}
+            </button>
+            <label>
+              {t('From', '起始')}{' '}
+              <input
+                className={field}
+                type="datetime-local"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </label>
+            <label>
+              {t('Before', '截止（不含）')}{' '}
+              <input
+                className={field}
+                type="datetime-local"
+                value={until}
+                onChange={(e) => setUntil(e.target.value)}
+              />
+            </label>
+          </div>
+          {tools && <ChatTools chat={chat} t={t} />}
+          <div onChange={() => setBefore(0n)}>
+            <input
+              autoFocus
+              className={field + ' w-full'}
+              value={query}
+              placeholder={t('Text or file name', '正文或文件名')}
+              onChange={(e) => setQuery(e.target.value)}
+              maxLength={128}
+            />
+            <div className="flex items-center gap-2">
               <input
                 className={field + ' flex-1'}
-                placeholder={t('Thread in this chat', '本会话话题 ID')}
-                value={thread}
-                onChange={(e) => setThread(e.target.value.replace(/\D/g, ''))}
+                placeholder={t('Sender ID', '发送人 ID')}
+                value={sender}
+                onChange={(e) => setSender(e.target.value.replace(/\D/g, ''))}
               />
-            )}
-            <label>
-              <input type="checkbox" checked={files} onChange={(e) => setFiles(e.target.checked)} />{' '}
-              {t('Files', '仅文件')}
-            </label>
+              {chat && (
+                <input
+                  className={field + ' flex-1'}
+                  placeholder={t('Thread in this chat', '本会话话题 ID')}
+                  value={thread}
+                  onChange={(e) => setThread(e.target.value.replace(/\D/g, ''))}
+                />
+              )}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={files}
+                  onChange={(e) => setFiles(e.target.checked)}
+                />{' '}
+                {t('Files', '仅文件')}
+              </label>
+            </div>
           </div>
         </>
       )}
@@ -314,19 +414,38 @@ function Panel({
             {hits.truncated && t('· Partial results', '· 结果已截断')}
           </p>
           {!hits.hits.length && <p>{t('No matches', '没有匹配项')}</p>}
-          {hits.hits.map((h) => (
-            <button
-              key={String(h.conversationId) + '/' + h.messageId}
-              className="block w-full rounded-lg border px-3 py-2 text-left hover:bg-[var(--muted)] break-words"
-              onClick={() => void open(h)}
-            >
-              <span className="block text-xs opacity-70">
-                #{h.senderId} · {String(h.conversationId)} / {String(h.messageId)} ·{' '}
-                {new Date(Number(h.createdAt)).toLocaleString()}
-              </span>
-              <bdi>{h.excerpt}</bdi>
+          {organize ? (
+            <SourceActions
+              rows={hits.hits}
+              view={view}
+              t={t}
+              refresh={() => setRevision((v) => v + 1)}
+            />
+          ) : (
+            hits.hits.map((h) => (
+              <button
+                key={String(h.conversationId) + '/' + h.messageId}
+                className="block w-full rounded-lg border px-3 py-2 text-left hover:bg-[var(--muted)] break-words"
+                onClick={() => void open(h)}
+              >
+                <span className="block text-xs opacity-70">
+                  #{h.senderId} · {String(h.conversationId)} / {String(h.messageId)} ·{' '}
+                  {new Date(Number(h.createdAt)).toLocaleString()}
+                </span>
+                <bdi>{h.excerpt}</bdi>
+              </button>
+            ))
+          )}
+          {!!before && (
+            <button className={action} onClick={() => setBefore(0n)}>
+              {t('Newest', '最新')}
             </button>
-          ))}
+          )}
+          {!!hits.nextBeforeId && (
+            <button className={action} onClick={() => setBefore(hits.nextBeforeId)}>
+              {t('Older messages', '更早消息')}
+            </button>
+          )}
         </>
       )}
       {page === 'drafts' && (
