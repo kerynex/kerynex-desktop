@@ -1,6 +1,7 @@
 const messages = {
   official_agent: "官方 Agent",
   group_chat: "群聊",
+  group_admin: "管理员",
   group_owner: "群主",
   public: "公开",
   private: "私有",

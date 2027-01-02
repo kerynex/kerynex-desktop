@@ -87,7 +87,8 @@ export default function ChatDetailPanel({ onClose }: Props) {
   const members = isGroup ? groupMembers.get(groupId) || EMPTY_GROUP_MEMBERS : EMPTY_GROUP_MEMBERS
   const myId = myProfile?.user_id || 0
   const isOwner = isGroup && groupInfo?.owner_id === myId
-  const COLLAPSED_LIMIT = isOwner ? 15 : 16
+  const canManage = isOwner || members.some((m) => m.user_id === myId && m.role === MemberRole.ADMIN)
+  const COLLAPSED_LIMIT = canManage ? 15 : 16
   const needsExpand = members.length > COLLAPSED_LIMIT
   const visibleMembers = useMemo(() => {
     if (!needsExpand || membersExpanded) return members
@@ -426,7 +427,7 @@ export default function ChatDetailPanel({ onClose }: Props) {
                           }}
                         />
                         <span className="text-[11px] text-[var(--muted-foreground)] truncate w-full text-center leading-tight max-w-[64px]">
-                          {d.nickname}
+                          {m.role === MemberRole.ADMIN ? translate('group_admin') + ' · ' : ''}{d.nickname}
                         </span>
                         {isOwner && m.user_id !== myId && (
                           <button
@@ -444,7 +445,7 @@ export default function ChatDetailPanel({ onClose }: Props) {
                       </div>
                     )
                   })}
-                  {isOwner && (
+                  {canManage && (
                     <div className="flex flex-col items-center gap-1.5">
                       <button
                         type="button"
@@ -482,7 +483,7 @@ export default function ChatDetailPanel({ onClose }: Props) {
             )}
 
             {/* Group info */}
-            {isGroup && isOwner && groupInfo && (
+            {isGroup && canManage && groupInfo && (
               <div className="px-5 pt-4 pb-4 border-t">
                 <div className="text-[12px] font-medium text-[var(--muted-foreground)] mb-3">
           {translate('group_profile')}

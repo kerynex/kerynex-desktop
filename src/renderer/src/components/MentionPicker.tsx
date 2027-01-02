@@ -26,8 +26,8 @@ export default function MentionPicker({ members, filter, onSelect, onClose, anch
   const [selectedIndex, setSelectedIndex] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const filtered = members.filter((m) =>
-    m.isAll || m.nickname.toLowerCase().includes(filter.toLowerCase())
+  const filtered = members.filter(
+    (m) => m.isAll || m.nickname.toLowerCase().includes(filter.toLowerCase())
   )
 
   // Reset selection when filter changes (React-recommended derived-state pattern)
@@ -41,7 +41,7 @@ export default function MentionPicker({ members, filter, onSelect, onClose, anch
     anchorRef,
     placement: 'top-start',
     distance: 8,
-    open: true,
+    open: true
   })
 
   // Keyboard navigation
@@ -89,7 +89,9 @@ export default function MentionPicker({ members, filter, onSelect, onClose, anch
           style={floatingStyle}
           className="z-floating bg-[var(--popover)] border border-[var(--popover-border)] rounded-xl shadow-popover py-4 w-[280px] text-center"
         >
-          <span className="text-[12px] text-[var(--muted-foreground)]">{translate('no_matching_members_2')}</span>
+          <span className="text-[12px] text-[var(--muted-foreground)]">
+            {translate('no_matching_members_2')}
+          </span>
         </div>
       </FloatingPortal>
     )
@@ -115,9 +117,7 @@ export default function MentionPicker({ members, filter, onSelect, onClose, anch
               onClick={() => onSelect(m)}
               onMouseEnter={() => setSelectedIndex(i)}
               className={`flex items-center gap-3 px-3 py-2.5 cursor-pointer transition-colors ${
-                i === selectedIndex
-                  ? 'bg-[var(--primary)]/8'
-                  : 'hover:bg-[var(--muted)]/60'
+                i === selectedIndex ? 'bg-[var(--primary)]/8' : 'hover:bg-[var(--muted)]/60'
               }`}
             >
               {m.isAll ? (
@@ -135,11 +135,11 @@ export default function MentionPicker({ members, filter, onSelect, onClose, anch
               )}
               <div className="flex-1 min-w-0 flex items-center gap-2">
                 <span className="text-[13px] truncate">
-                  {m.isAll ? translate('everyone') : emojiText(m.nickname)}
+                  {m.isAll ? translate('everyone') : emojiText(m.nickname) + ' #' + m.userId}
                 </span>
                 {m.isAll && (
                   <span className="text-[11px] text-[var(--muted-foreground)] shrink-0 truncate">
-            {translate('notify_all_members')}
+                    {translate('notify_all_members')}
                   </span>
                 )}
                 {isAgent && !m.isAll && (

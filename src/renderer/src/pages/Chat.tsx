@@ -1,5 +1,8 @@
 import { attachmentBody } from '@/lib/attachment-body'
 import { MessageSafety } from '@/components/Safety'
+import { envelopeToMessageItem } from '@/lib/message-envelope'
+import { moveMentions } from '@/lib/mention-offsets'
+import DraftSync from '@/components/DraftSync'
 import Workspace from '@/components/Workspace'
 import TaskPanel from '@/components/TaskPanel'
 import ThreadPanel from '@/components/ThreadPanel'
@@ -515,6 +518,8 @@ export default function Chat() {
       .setDraft(id, draft, myProfile.user_id, getApiBaseUrl())
       .catch(() => logger.warn('Chat', 'Could not save local draft'))
   }
+  const mainDraft = useRef<(() => void) | null>(null)
+  const threadDraft = useRef<(() => void) | null>(null)
   const [input, setInput] = useState('')
   const [searchChat, setSearchChat] = useState<string | null>(null)
   const visibilityRevision = useMessageStore((s) => s.visibilityRevision)
@@ -574,7 +579,7 @@ export default function Chat() {
   const [mentionFilter, setMentionFilter] = useState('')
   const [mentionStartPos, setMentionStartPos] = useState(0)
   const [mentions, setMentions] = useState<
-    Array<{ userId: number; isAll: boolean; label: string }>
+    Array<{ userId: number; isAll: boolean; label: string; offset: number }>
   >([])
 
   useEffect(() => {
@@ -766,10 +771,11 @@ export default function Chat() {
     setMentionActive(false)
     // Track this mention for building entities on send
     setMentions((prev) => [
-      ...prev,
+      ...moveMentions(prev, input, newInput).filter((m) => m.offset !== mentionStartPos),
       {
         userId: member.userId,
         isAll: !!member.isAll,
+        offset: mentionStartPos,
         label: mentionText.trimEnd() // '@nickname' without trailing space
       }
     ])
@@ -789,6 +795,8 @@ export default function Chat() {
         .conversations.find((cv) => cv.conversation_id === selectedId)
       const draft = c?.draft || ''
       setInput(draft)
+      setMentions([])
+      setMentionActive(false)
       // Adjust textarea height for restored draft
       requestAnimationFrame(() => {
         if (inputRef.current) {
@@ -893,6 +901,7 @@ export default function Chat() {
   }, [selectedId, hasMore, messages])
 
   const sendMessage = async (inThread?: { text: string; parent: MessageItem }) => {
+    const clearSentDraft = (inThread ? threadDraft : mainDraft).current
     const text = (inThread?.text ?? input).trim()
     const replyRef = inThread?.parent ?? replyTo
     if (replyRef && replyRef.conversation_id !== selectedId) return
@@ -949,26 +958,20 @@ export default function Chat() {
     const mentionEntities: ReturnType<typeof create<typeof MessageEntitySchema>>[] = []
     const usedOffsets = new Set<number>()
     for (const m of inThread ? [] : mentions) {
-      let searchFrom = 0
-      while (true) {
-        const idx = text.indexOf(m.label, searchFrom)
-        if (idx === -1) break
-        if (!usedOffsets.has(idx)) {
-          usedOffsets.add(idx)
-          mentionEntities.push(
-            create(MessageEntitySchema, {
-              type: MessageEntityType.MENTION,
-              offset: idx,
-              length: m.label.length,
-              data: {
-                case: 'mention',
-                value: create(MentionEntitySchema, { userId: m.userId, isAll: m.isAll })
-              }
-            })
-          )
-          break
-        }
-        searchFrom = idx + 1
+      const idx = m.offset - (input.length - input.trimStart().length)
+      if (idx >= 0 && text.startsWith(m.label, idx) && !usedOffsets.has(idx)) {
+        usedOffsets.add(idx)
+        mentionEntities.push(
+          create(MessageEntitySchema, {
+            type: MessageEntityType.MENTION,
+            offset: idx,
+            length: m.label.length,
+            data: {
+              case: 'mention',
+              value: create(MentionEntitySchema, { userId: m.userId, isAll: m.isAll })
+            }
+          })
+        )
       }
     }
 
@@ -1033,6 +1036,7 @@ export default function Chat() {
         body,
         ...(replyRef ? { replyToMessageId: BigInt(replyRef.message_id) } : {})
       })
+      clearSentDraft?.()
       const serverMsgId = int64ToString(res.messageId)
       logger.debug('Chat', `RPC returned, serverMsgId=${serverMsgId}, clientMsgId=${clientMsgId}`)
       await reconcileLocalMessageAfterSend(
@@ -1649,6 +1653,7 @@ export default function Chat() {
   }
   const handleInputChange = (val: string, cursorPos?: number) => {
     setInput(val)
+    setMentions((prev) => moveMentions(prev, input, val))
     if (selectedId && conv && !editingMsg) saveDraft(selectedId, val || null)
 
     // Mention detection for group chats
@@ -1955,6 +1960,35 @@ export default function Chat() {
             </div>
           </div>
           <div className="titlebar-no-drag flex items-center gap-1">
+            {!editingMsg && !conv.readonly && (
+              <DraftSync
+                key={'draft:' + myId + ':' + selectedId}
+                chat={selectedId}
+                text={input}
+                clear={mainDraft}
+                list={listRef}
+                applyText={(text) => {
+                  setMentions([])
+                  handleInputChange(text)
+                }}
+                jump={(id) => {
+                  const row = contentRef.current?.querySelector<HTMLElement>(
+                    '[data-history-id="' + CSS.escape(id) + '"]'
+                  )
+                  if (row) {
+                    row.scrollIntoView({ block: 'center' })
+                    return
+                  }
+                  void messageClient
+                    .getMessage({ conversationId: BigInt(selectedId), messageId: BigInt(id) })
+                    .then(({ message }) => {
+                      if (message && useConversationStore.getState().selectedId === selectedId)
+                        openThread(envelopeToMessageItem(message))
+                    })
+                    .catch(() => toast.error(translate('thread_missing')))
+                }}
+              />
+            )}
             <Workspace
               key={myId + ':' + selectedId}
               chat={selectedId}
@@ -2190,7 +2224,9 @@ export default function Chat() {
                             })}
                             {msg.edited ? ` (${translate('edited')})` : ''}
                           </span>
-                          {isSelf && <Receipt chat={selectedId} value={activity.receipt(msg.message_id)} />}
+                          {isSelf && (
+                            <Receipt chat={selectedId} value={activity.receipt(msg.message_id)} />
+                          )}
                           <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[11px] text-white bg-black/80 rounded-md whitespace-nowrap opacity-0 pointer-events-none group-hover/time:opacity-100 transition-opacity">
                             {fullDatetime}
                           </span>
@@ -2484,6 +2520,7 @@ export default function Chat() {
         <ThreadPanel
           key={selectedId + ':' + thread.root + ':' + visibilityRevision}
           {...thread}
+          draftClear={threadDraft}
           messages={messages}
           readonly={!!conv.readonly}
           onClose={() => setThread(null)}

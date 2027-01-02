@@ -118,7 +118,7 @@ export default function GroupMembersDialog({ open, members, isOwner, myId, onClo
                       }}
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm truncate">{d.nickname}</div>
+                      <div className="text-sm truncate">{member.role === MemberRole.ADMIN ? translate('group_admin') + ' · ' : ''}{d.nickname}</div>
                       {d.username && <div className="text-xs text-[var(--muted-foreground)] truncate">{d.username}</div>}
                     </div>
                     {isOwner && member.user_id !== myId && onKick && (

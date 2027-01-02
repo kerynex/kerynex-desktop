@@ -1,3 +1,4 @@
+import DraftSync from './DraftSync'
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { ArrowUp, MessagesSquare, Paperclip, Reply, Send, X } from 'lucide-react'
 import { MessageType } from '@gen/shared/v1/message_pb'
@@ -13,6 +14,7 @@ import MessageBubble from './MessageBubble'
 import MessageReactions from './MessageReactions'
 
 interface Props {
+  draftClear?: React.RefObject<(() => void) | null>
   conversation: string
   root: string
   target: string
@@ -32,6 +34,7 @@ export default function ThreadPanel({
   readonly,
   onClose,
   onSend,
+  draftClear,
   onAttach,
   onContextMenu
 }: Props) {
@@ -277,6 +280,17 @@ export default function ThreadPanel({
                   )
                 : t('thread_missing')}
             </span>
+            {draftClear && (
+              <DraftSync
+                chat={conversation}
+                root={root}
+                text={text}
+                applyText={setText}
+                list={list}
+                jump={setJump}
+                clear={draftClear}
+              />
+            )}
             {parentId !== root && (
               <button aria-label={t('close')} className="ml-auto" onClick={() => setParentId(root)}>
                 <X size={14} />

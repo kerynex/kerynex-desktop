@@ -26,6 +26,15 @@ function renderNotices() {
     sections.push(label(name) + '\n\n' + license)
   }
 
+  const qrLicense = packageFile('qrcode.react', 'LICENSE').trim()
+  if (!qrLicense.startsWith('ISC License') || !qrLicense.includes('QR Code Generator')) {
+    throw new Error('Review qrcode.react and its bundled generator')
+  }
+  sections.push(label('qrcode.react') + '\n\n' + qrLicense)
+  const mit = packageFile('swiper', 'LICENSE')
+  sections.push('QR Code generator library (TypeScript)\nMIT License\nCopyright (c) Project Nayuki.\n\n' +
+    mit.slice(mit.indexOf('Permission is hereby granted')).trim())
+
   // Keep the core and CommonJS helper notices from the installed toolchain.
   for (const name of ['vite', 'rollup']) {
     const licenses = packageFile(name, 'LICENSE.md')

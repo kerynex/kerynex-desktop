@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file api/v1/group_service.proto.
  */
 export const file_api_v1_group_service: GenFile = /*@__PURE__*/
-  fileDesc("ChphcGkvdjEvZ3JvdXBfc2VydmljZS5wcm90bxIGYXBpLnYxIosBChJDcmVhdGVHcm91cFJlcXVlc3QSFwoEbmFtZRgBIAEoCUIJukgGcgQQARhAEhwKCmF2YXRhcl91cmwYAiABKAlCCLpIBXIDGIAQEh8KCm1lbWJlcl9pZHMYAyADKAVCC7pICJIBBQgCEMcBEh0KC2Rlc2NyaXB0aW9uGAQgASgJQgi6SAVyAxj0AyI6ChNDcmVhdGVHcm91cFJlc3BvbnNlEiMKBWdyb3VwGAEgASgLMhQuc2hhcmVkLnYxLkdyb3VwSW5mbyIxChREaXNzb2x2ZUdyb3VwUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgACIXChVEaXNzb2x2ZUdyb3VwUmVzcG9uc2UiTAoWVXBkYXRlR3JvdXBOYW1lUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgABIXCgRuYW1lGAIgASgJQgm6SAZyBBABGEAiGQoXVXBkYXRlR3JvdXBOYW1lUmVzcG9uc2UiUwoYVXBkYXRlR3JvdXBBdmF0YXJSZXF1ZXN0EhkKCGdyb3VwX2lkGAEgASgFQge6SAQaAiAAEhwKCmF2YXRhcl91cmwYAiABKAlCCLpIBXIDGIAQIhsKGVVwZGF0ZUdyb3VwQXZhdGFyUmVzcG9uc2UiWQodVXBkYXRlR3JvdXBEZXNjcmlwdGlvblJlcXVlc3QSGQoIZ3JvdXBfaWQYASABKAVCB7pIBBoCIAASHQoLZGVzY3JpcHRpb24YAiABKAlCCLpIBXIDGPQDIiAKHlVwZGF0ZUdyb3VwRGVzY3JpcHRpb25SZXNwb25zZSJRChRJbnZpdGVNZW1iZXJzUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgABIeCgptZW1iZXJfaWRzGAIgAygFQgq6SAeSAQQIARBjIhcKFUludml0ZU1lbWJlcnNSZXNwb25zZSJMChNSZW1vdmVNZW1iZXJSZXF1ZXN0EhkKCGdyb3VwX2lkGAEgASgFQge6SAQaAiAAEhoKCXRhcmdldF9pZBgCIAEoBUIHukgEGgIgACIWChRSZW1vdmVNZW1iZXJSZXNwb25zZSIuChFMZWF2ZUdyb3VwUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgACIUChJMZWF2ZUdyb3VwUmVzcG9uc2UiMAoTR2V0R3JvdXBJbmZvUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgACKHAQoUR2V0R3JvdXBJbmZvUmVzcG9uc2USIwoFZ3JvdXAYASABKAsyFC5zaGFyZWQudjEuR3JvdXBJbmZvEiYKB21lbWJlcnMYAiADKAsyFS5zaGFyZWQudjEuTWVtYmVySW5mbxIiCgV1c2VycxgDIAMoCzITLnNoYXJlZC52MS5Vc2VySW5mbyJSChFMaXN0R3JvdXBzUmVxdWVzdBIVCghhZnRlcl9pZBgBIAEoBUgAiAEBEhkKBWxpbWl0GAIgASgFQgq6SAcaBRjIASgAQgsKCV9hZnRlcl9pZCJMChJMaXN0R3JvdXBzUmVzcG9uc2USJAoGZ3JvdXBzGAEgAygLMhQuc2hhcmVkLnYxLkdyb3VwSW5mbxIQCghoYXNfbW9yZRgCIAEoCDLTBgoMR3JvdXBTZXJ2aWNlEkwKC0NyZWF0ZUdyb3VwEhouYXBpLnYxLkNyZWF0ZUdyb3VwUmVxdWVzdBobLmFwaS52MS5DcmVhdGVHcm91cFJlc3BvbnNlIgSgtRgBElIKDURpc3NvbHZlR3JvdXASHC5hcGkudjEuRGlzc29sdmVHcm91cFJlcXVlc3QaHS5hcGkudjEuRGlzc29sdmVHcm91cFJlc3BvbnNlIgSgtRgBElgKD1VwZGF0ZUdyb3VwTmFtZRIeLmFwaS52MS5VcGRhdGVHcm91cE5hbWVSZXF1ZXN0Gh8uYXBpLnYxLlVwZGF0ZUdyb3VwTmFtZVJlc3BvbnNlIgSgtRgBEl4KEVVwZGF0ZUdyb3VwQXZhdGFyEiAuYXBpLnYxLlVwZGF0ZUdyb3VwQXZhdGFyUmVxdWVzdBohLmFwaS52MS5VcGRhdGVHcm91cEF2YXRhclJlc3BvbnNlIgSgtRgBEm0KFlVwZGF0ZUdyb3VwRGVzY3JpcHRpb24SJS5hcGkudjEuVXBkYXRlR3JvdXBEZXNjcmlwdGlvblJlcXVlc3QaJi5hcGkudjEuVXBkYXRlR3JvdXBEZXNjcmlwdGlvblJlc3BvbnNlIgSgtRgBElIKDUludml0ZU1lbWJlcnMSHC5hcGkudjEuSW52aXRlTWVtYmVyc1JlcXVlc3QaHS5hcGkudjEuSW52aXRlTWVtYmVyc1Jlc3BvbnNlIgSgtRgBEk8KDFJlbW92ZU1lbWJlchIbLmFwaS52MS5SZW1vdmVNZW1iZXJSZXF1ZXN0GhwuYXBpLnYxLlJlbW92ZU1lbWJlclJlc3BvbnNlIgSgtRgBEkMKCkxlYXZlR3JvdXASGS5hcGkudjEuTGVhdmVHcm91cFJlcXVlc3QaGi5hcGkudjEuTGVhdmVHcm91cFJlc3BvbnNlEkkKDEdldEdyb3VwSW5mbxIbLmFwaS52MS5HZXRHcm91cEluZm9SZXF1ZXN0GhwuYXBpLnYxLkdldEdyb3VwSW5mb1Jlc3BvbnNlEkMKCkxpc3RHcm91cHMSGS5hcGkudjEuTGlzdEdyb3Vwc1JlcXVlc3QaGi5hcGkudjEuTGlzdEdyb3Vwc1Jlc3BvbnNlQo4BCgpjb20uYXBpLnYxQhFHcm91cFNlcnZpY2VQcm90b1ABWjRnaXRodWIuY29tL2tlcnluZXgva2VyeW5leC1wcm90by9nZW4vZ28vYXBpL3YxO2FwaXYxogIDQVhYqgIGQXBpLlYxygIGQXBpXFYx4gISQXBpXFYxXEdQQk1ldGFkYXRh6gIHQXBpOjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_shared_v1_group, file_shared_v1_options, file_shared_v1_user]);
+  fileDesc("ChphcGkvdjEvZ3JvdXBfc2VydmljZS5wcm90bxIGYXBpLnYxIosBChJDcmVhdGVHcm91cFJlcXVlc3QSFwoEbmFtZRgBIAEoCUIJukgGcgQQARhAEhwKCmF2YXRhcl91cmwYAiABKAlCCLpIBXIDGIAQEh8KCm1lbWJlcl9pZHMYAyADKAVCC7pICJIBBQgCEMcBEh0KC2Rlc2NyaXB0aW9uGAQgASgJQgi6SAVyAxj0AyI6ChNDcmVhdGVHcm91cFJlc3BvbnNlEiMKBWdyb3VwGAEgASgLMhQuc2hhcmVkLnYxLkdyb3VwSW5mbyIxChREaXNzb2x2ZUdyb3VwUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgACIXChVEaXNzb2x2ZUdyb3VwUmVzcG9uc2UiTAoWVXBkYXRlR3JvdXBOYW1lUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgABIXCgRuYW1lGAIgASgJQgm6SAZyBBABGEAiGQoXVXBkYXRlR3JvdXBOYW1lUmVzcG9uc2UiUwoYVXBkYXRlR3JvdXBBdmF0YXJSZXF1ZXN0EhkKCGdyb3VwX2lkGAEgASgFQge6SAQaAiAAEhwKCmF2YXRhcl91cmwYAiABKAlCCLpIBXIDGIAQIhsKGVVwZGF0ZUdyb3VwQXZhdGFyUmVzcG9uc2UiWQodVXBkYXRlR3JvdXBEZXNjcmlwdGlvblJlcXVlc3QSGQoIZ3JvdXBfaWQYASABKAVCB7pIBBoCIAASHQoLZGVzY3JpcHRpb24YAiABKAlCCLpIBXIDGPQDIiAKHlVwZGF0ZUdyb3VwRGVzY3JpcHRpb25SZXNwb25zZSJRChRJbnZpdGVNZW1iZXJzUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgABIeCgptZW1iZXJfaWRzGAIgAygFQgq6SAeSAQQIARBjIhcKFUludml0ZU1lbWJlcnNSZXNwb25zZSJMChNSZW1vdmVNZW1iZXJSZXF1ZXN0EhkKCGdyb3VwX2lkGAEgASgFQge6SAQaAiAAEhoKCXRhcmdldF9pZBgCIAEoBUIHukgEGgIgACIWChRSZW1vdmVNZW1iZXJSZXNwb25zZSIuChFMZWF2ZUdyb3VwUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgACIUChJMZWF2ZUdyb3VwUmVzcG9uc2UiMAoTR2V0R3JvdXBJbmZvUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgACKHAQoUR2V0R3JvdXBJbmZvUmVzcG9uc2USIwoFZ3JvdXAYASABKAsyFC5zaGFyZWQudjEuR3JvdXBJbmZvEiYKB21lbWJlcnMYAiADKAsyFS5zaGFyZWQudjEuTWVtYmVySW5mbxIiCgV1c2VycxgDIAMoCzITLnNoYXJlZC52MS5Vc2VySW5mbyJSChFMaXN0R3JvdXBzUmVxdWVzdBIVCghhZnRlcl9pZBgBIAEoBUgAiAEBEhkKBWxpbWl0GAIgASgFQgq6SAcaBRjIASgAQgsKCV9hZnRlcl9pZCJMChJMaXN0R3JvdXBzUmVzcG9uc2USJAoGZ3JvdXBzGAEgAygLMhQuc2hhcmVkLnYxLkdyb3VwSW5mbxIQCghoYXNfbW9yZRgCIAEoCCJaChRTZXRHcm91cEFkbWluUmVxdWVzdBIZCghncm91cF9pZBgBIAEoBUIHukgEGgIgABIYCgd1c2VyX2lkGAIgASgFQge6SAQaAiAAEg0KBWFkbWluGAMgASgIIhcKFVNldEdyb3VwQWRtaW5SZXNwb25zZSI/ChJHcm91cEludml0ZVJlcXVlc3QSGQoIZ3JvdXBfaWQYASABKAVCB7pIBBoCIAASDgoGcmV2b2tlGAIgASgIIj4KE0dyb3VwSW52aXRlUmVzcG9uc2USEwoFdG9rZW4YASABKAlCBJC1GAESEgoKZXhwaXJlc19hdBgCIAEoAyJEChNKb2luQnlJbnZpdGVSZXF1ZXN0Ei0KBXRva2VuGAEgASgJQh66SBdyFTITXltBLVphLXowLTlfLV17NDN9JJC1GAEiKAoUSm9pbkJ5SW52aXRlUmVzcG9uc2USEAoIZ3JvdXBfaWQYASABKAUyxggKDEdyb3VwU2VydmljZRJSCg1TZXRHcm91cEFkbWluEhwuYXBpLnYxLlNldEdyb3VwQWRtaW5SZXF1ZXN0Gh0uYXBpLnYxLlNldEdyb3VwQWRtaW5SZXNwb25zZSIEoLUYARJMCgtHcm91cEludml0ZRIaLmFwaS52MS5Hcm91cEludml0ZVJlcXVlc3QaGy5hcGkudjEuR3JvdXBJbnZpdGVSZXNwb25zZSIEoLUYARJPCgxKb2luQnlJbnZpdGUSGy5hcGkudjEuSm9pbkJ5SW52aXRlUmVxdWVzdBocLmFwaS52MS5Kb2luQnlJbnZpdGVSZXNwb25zZSIEoLUYARJMCgtDcmVhdGVHcm91cBIaLmFwaS52MS5DcmVhdGVHcm91cFJlcXVlc3QaGy5hcGkudjEuQ3JlYXRlR3JvdXBSZXNwb25zZSIEoLUYARJSCg1EaXNzb2x2ZUdyb3VwEhwuYXBpLnYxLkRpc3NvbHZlR3JvdXBSZXF1ZXN0Gh0uYXBpLnYxLkRpc3NvbHZlR3JvdXBSZXNwb25zZSIEoLUYARJYCg9VcGRhdGVHcm91cE5hbWUSHi5hcGkudjEuVXBkYXRlR3JvdXBOYW1lUmVxdWVzdBofLmFwaS52MS5VcGRhdGVHcm91cE5hbWVSZXNwb25zZSIEoLUYARJeChFVcGRhdGVHcm91cEF2YXRhchIgLmFwaS52MS5VcGRhdGVHcm91cEF2YXRhclJlcXVlc3QaIS5hcGkudjEuVXBkYXRlR3JvdXBBdmF0YXJSZXNwb25zZSIEoLUYARJtChZVcGRhdGVHcm91cERlc2NyaXB0aW9uEiUuYXBpLnYxLlVwZGF0ZUdyb3VwRGVzY3JpcHRpb25SZXF1ZXN0GiYuYXBpLnYxLlVwZGF0ZUdyb3VwRGVzY3JpcHRpb25SZXNwb25zZSIEoLUYARJSCg1JbnZpdGVNZW1iZXJzEhwuYXBpLnYxLkludml0ZU1lbWJlcnNSZXF1ZXN0Gh0uYXBpLnYxLkludml0ZU1lbWJlcnNSZXNwb25zZSIEoLUYARJPCgxSZW1vdmVNZW1iZXISGy5hcGkudjEuUmVtb3ZlTWVtYmVyUmVxdWVzdBocLmFwaS52MS5SZW1vdmVNZW1iZXJSZXNwb25zZSIEoLUYARJDCgpMZWF2ZUdyb3VwEhkuYXBpLnYxLkxlYXZlR3JvdXBSZXF1ZXN0GhouYXBpLnYxLkxlYXZlR3JvdXBSZXNwb25zZRJJCgxHZXRHcm91cEluZm8SGy5hcGkudjEuR2V0R3JvdXBJbmZvUmVxdWVzdBocLmFwaS52MS5HZXRHcm91cEluZm9SZXNwb25zZRJDCgpMaXN0R3JvdXBzEhkuYXBpLnYxLkxpc3RHcm91cHNSZXF1ZXN0GhouYXBpLnYxLkxpc3RHcm91cHNSZXNwb25zZUKOAQoKY29tLmFwaS52MUIRR3JvdXBTZXJ2aWNlUHJvdG9QAVo0Z2l0aHViLmNvbS9rZXJ5bmV4L2tlcnluZXgtcHJvdG8vZ2VuL2dvL2FwaS92MTthcGl2MaICA0FYWKoCBkFwaS5WMcoCBkFwaVxWMeICEkFwaVxWMVxHUEJNZXRhZGF0YeoCB0FwaTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_shared_v1_group, file_shared_v1_options, file_shared_v1_user]);
 
 /**
  * CreateGroupRequest creates a new group.
@@ -488,6 +488,154 @@ export const ListGroupsResponseSchema: GenMessage<ListGroupsResponse> = /*@__PUR
   messageDesc(file_api_v1_group_service, 19);
 
 /**
+ * SetGroupAdminRequest supplies the authenticated operation parameters.
+ *
+ * @generated from message api.v1.SetGroupAdminRequest
+ */
+export type SetGroupAdminRequest = Message<"api.v1.SetGroupAdminRequest"> & {
+  /**
+   * group id.
+   *
+   * @generated from field: int32 group_id = 1;
+   */
+  groupId: number;
+
+  /**
+   * user id.
+   *
+   * @generated from field: int32 user_id = 2;
+   */
+  userId: number;
+
+  /**
+   * admin.
+   *
+   * @generated from field: bool admin = 3;
+   */
+  admin: boolean;
+};
+
+/**
+ * Describes the message api.v1.SetGroupAdminRequest.
+ * Use `create(SetGroupAdminRequestSchema)` to create a new message.
+ */
+export const SetGroupAdminRequestSchema: GenMessage<SetGroupAdminRequest> = /*@__PURE__*/
+  messageDesc(file_api_v1_group_service, 20);
+
+/**
+ * SetGroupAdminResponse contains the result of the operation.
+ *
+ * @generated from message api.v1.SetGroupAdminResponse
+ */
+export type SetGroupAdminResponse = Message<"api.v1.SetGroupAdminResponse"> & {
+};
+
+/**
+ * Describes the message api.v1.SetGroupAdminResponse.
+ * Use `create(SetGroupAdminResponseSchema)` to create a new message.
+ */
+export const SetGroupAdminResponseSchema: GenMessage<SetGroupAdminResponse> = /*@__PURE__*/
+  messageDesc(file_api_v1_group_service, 21);
+
+/**
+ * GroupInviteRequest supplies the authenticated operation parameters.
+ *
+ * @generated from message api.v1.GroupInviteRequest
+ */
+export type GroupInviteRequest = Message<"api.v1.GroupInviteRequest"> & {
+  /**
+   * group id.
+   *
+   * @generated from field: int32 group_id = 1;
+   */
+  groupId: number;
+
+  /**
+   * True revokes the current link. False rotates it and starts a 24-hour lifetime.
+   *
+   * @generated from field: bool revoke = 2;
+   */
+  revoke: boolean;
+};
+
+/**
+ * Describes the message api.v1.GroupInviteRequest.
+ * Use `create(GroupInviteRequestSchema)` to create a new message.
+ */
+export const GroupInviteRequestSchema: GenMessage<GroupInviteRequest> = /*@__PURE__*/
+  messageDesc(file_api_v1_group_service, 22);
+
+/**
+ * GroupInviteResponse contains the result of the operation.
+ *
+ * @generated from message api.v1.GroupInviteResponse
+ */
+export type GroupInviteResponse = Message<"api.v1.GroupInviteResponse"> & {
+  /**
+   * token.
+   *
+   * @generated from field: string token = 1;
+   */
+  token: string;
+
+  /**
+   * expires at in Unix milliseconds.
+   *
+   * @generated from field: int64 expires_at = 2;
+   */
+  expiresAt: bigint;
+};
+
+/**
+ * Describes the message api.v1.GroupInviteResponse.
+ * Use `create(GroupInviteResponseSchema)` to create a new message.
+ */
+export const GroupInviteResponseSchema: GenMessage<GroupInviteResponse> = /*@__PURE__*/
+  messageDesc(file_api_v1_group_service, 23);
+
+/**
+ * JoinByInviteRequest supplies the authenticated operation parameters.
+ *
+ * @generated from message api.v1.JoinByInviteRequest
+ */
+export type JoinByInviteRequest = Message<"api.v1.JoinByInviteRequest"> & {
+  /**
+   * token.
+   *
+   * @generated from field: string token = 1;
+   */
+  token: string;
+};
+
+/**
+ * Describes the message api.v1.JoinByInviteRequest.
+ * Use `create(JoinByInviteRequestSchema)` to create a new message.
+ */
+export const JoinByInviteRequestSchema: GenMessage<JoinByInviteRequest> = /*@__PURE__*/
+  messageDesc(file_api_v1_group_service, 24);
+
+/**
+ * JoinByInviteResponse contains the result of the operation.
+ *
+ * @generated from message api.v1.JoinByInviteResponse
+ */
+export type JoinByInviteResponse = Message<"api.v1.JoinByInviteResponse"> & {
+  /**
+   * group id.
+   *
+   * @generated from field: int32 group_id = 1;
+   */
+  groupId: number;
+};
+
+/**
+ * Describes the message api.v1.JoinByInviteResponse.
+ * Use `create(JoinByInviteResponseSchema)` to create a new message.
+ */
+export const JoinByInviteResponseSchema: GenMessage<JoinByInviteResponse> = /*@__PURE__*/
+  messageDesc(file_api_v1_group_service, 25);
+
+/**
  * GroupService handles group lifecycle, membership, and settings.
  * Authenticated via Access Token.
  *
@@ -504,11 +652,39 @@ export const ListGroupsResponseSchema: GenMessage<ListGroupsResponse> = /*@__PUR
  *     MemberRemovedEvent.
  *   - Setting changes: GroupInfoChangedEvent.
  *
- * ── Lifecycle ──
- *
  * @generated from service api.v1.GroupService
  */
 export const GroupService: GenService<{
+  /**
+   * Grant or remove administrator privileges as the owner.
+   *
+   * @generated from rpc api.v1.GroupService.SetGroupAdmin
+   */
+  setGroupAdmin: {
+    methodKind: "unary";
+    input: typeof SetGroupAdminRequestSchema;
+    output: typeof SetGroupAdminResponseSchema;
+  },
+  /**
+   * Rotate or revoke the active group invitation.
+   *
+   * @generated from rpc api.v1.GroupService.GroupInvite
+   */
+  groupInvite: {
+    methodKind: "unary";
+    input: typeof GroupInviteRequestSchema;
+    output: typeof GroupInviteResponseSchema;
+  },
+  /**
+   * Redeem an unexpired group invitation.
+   *
+   * @generated from rpc api.v1.GroupService.JoinByInvite
+   */
+  joinByInvite: {
+    methodKind: "unary";
+    input: typeof JoinByInviteRequestSchema;
+    output: typeof JoinByInviteResponseSchema;
+  },
   /**
    * CreateGroup creates a new group conversation.
    *

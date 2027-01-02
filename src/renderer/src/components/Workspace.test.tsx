@@ -4,6 +4,7 @@ import Workspace from './Workspace'
 import { MessageType } from '@gen/shared/v1/message_pb'
 
 const rpc = vi.hoisted(() => ({
+  setMessageMark: vi.fn(),
   findSources: vi.fn(),
   getMessage: vi.fn(),
   listMemories: vi.fn(),
@@ -59,4 +60,41 @@ it('offers the unread digest before opening any conversation', async () => {
     conversationId: 0n,
     unreadOnly: true
   })
+})
+
+it('scopes paging, marks and resets the cursor on filter changes', async () => {
+  const chat = 9007199254740993n
+  const hit = { conversationId: chat, messageId: 42n, excerpt: 'selected', createdAt: 10n }
+  rpc.findSources.mockResolvedValue({ hits: [hit], nextBeforeId: 42n })
+  rpc.setMessageMark.mockResolvedValue({})
+  render(<Workspace chat={String(chat)} locate={vi.fn()} />)
+  fireEvent.click(screen.getByLabelText('Workspace'))
+  fireEvent.click(screen.getByLabelText('This chat'))
+  fireEvent.change(screen.getByLabelText('Filter'), { target: { value: 'saved' } })
+  fireEvent.click(await screen.findByText('Older messages'))
+  await waitFor(() =>
+    expect(rpc.findSources.mock.calls.at(-1)?.[0]).toMatchObject({
+      view: 'saved',
+      conversationId: chat,
+      beforeId: 42n
+    })
+  )
+  fireEvent.change(screen.getByPlaceholderText('Sender ID'), { target: { value: '7' } })
+  await waitFor(() =>
+    expect(rpc.findSources.mock.calls.at(-1)?.[0]).toMatchObject({ senderId: 7, beforeId: 0n })
+  )
+  fireEvent.click(screen.getByText('Select & forward'))
+  fireEvent.click(await screen.findByText(/#42 · selected/))
+  fireEvent.click(screen.getByText('Unsave'))
+  await waitFor(() =>
+    expect(rpc.setMessageMark).toHaveBeenCalledWith(
+      {
+        kind: 'saved',
+        enabled: false,
+        conversationId: chat,
+        messageId: 42n
+      },
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    )
+  )
 })
