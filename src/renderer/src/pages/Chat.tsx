@@ -1,6 +1,7 @@
 import { attachmentBody } from '@/lib/attachment-body'
 import { MessageSafety } from '@/components/Safety'
 import { envelopeToMessageItem } from '@/lib/message-envelope'
+import { moveMentions } from '@/lib/mention-offsets'
 import DraftSync from '@/components/DraftSync'
 import Workspace from '@/components/Workspace'
 import TaskPanel from '@/components/TaskPanel'
@@ -770,7 +771,7 @@ export default function Chat() {
     setMentionActive(false)
     // Track this mention for building entities on send
     setMentions((prev) => [
-      ...prev,
+      ...moveMentions(prev, input, newInput).filter((m) => m.offset !== mentionStartPos),
       {
         userId: member.userId,
         isAll: !!member.isAll,
@@ -1652,7 +1653,7 @@ export default function Chat() {
   }
   const handleInputChange = (val: string, cursorPos?: number) => {
     setInput(val)
-    setMentions((prev) => prev.filter((m) => val.startsWith(m.label, m.offset)))
+    setMentions((prev) => moveMentions(prev, input, val))
     if (selectedId && conv && !editingMsg) saveDraft(selectedId, val || null)
 
     // Mention detection for group chats

@@ -211,6 +211,8 @@ export function SourceActions({
   const [merge, setMerge] = useState(false)
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
+  const pending = useRef<AbortController | null>(null)
+  useEffect(() => () => pending.current?.abort(), [])
   const batch = useRef({ key: '', id: 0n })
   const chats = useConversationStore((s) => s.conversations)
   const chosen = rows.filter((r) => r.conversationId === source && selected.includes(r.messageId))
@@ -223,6 +225,9 @@ export function SourceActions({
   }, [rows, source])
   async function run(kind: string) {
     if (!allowed || busy) return
+    const controller = new AbortController()
+    pending.current = controller
+    const { signal } = controller
     setBusy(true)
     setStatus('')
     try {
@@ -235,23 +240,32 @@ export function SourceActions({
               BigInt(Date.now()) * 1000000n +
               BigInt(crypto.getRandomValues(new Uint32Array(1))[0] % 999980)
           }
-        await workspaceClient.forwardMessages({
-          conversationId: source,
-          destinationId: BigInt(dest),
-          messageIds: selected,
-          batchId: batch.current.id,
-          merge
-        })
+        await workspaceClient.forwardMessages(
+          {
+            conversationId: source,
+            destinationId: BigInt(dest),
+            messageIds: selected,
+            batchId: batch.current.id,
+            merge
+          },
+          { signal }
+        )
         batch.current.key = ''
       } else {
-        for (const messageId of selected)
-          await workspaceClient.setMessageMark({
-            kind,
-            enabled: view !== kind,
-            conversationId: source,
-            messageId
-          })
+        for (const messageId of selected) {
+          if (signal.aborted) return
+          await workspaceClient.setMessageMark(
+            {
+              kind,
+              enabled: view !== kind,
+              conversationId: source,
+              messageId
+            },
+            { signal }
+          )
+        }
       }
+      if (signal.aborted) return
       setSelected([])
       refresh()
       setStatus(t('Done', '已完成'))

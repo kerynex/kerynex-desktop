@@ -87,11 +87,14 @@ it('scopes paging, marks and resets the cursor on filter changes', async () => {
   fireEvent.click(await screen.findByText(/#42 · selected/))
   fireEvent.click(screen.getByText('Unsave'))
   await waitFor(() =>
-    expect(rpc.setMessageMark).toHaveBeenCalledWith({
-      kind: 'saved',
-      enabled: false,
-      conversationId: chat,
-      messageId: 42n
-    })
+    expect(rpc.setMessageMark).toHaveBeenCalledWith(
+      {
+        kind: 'saved',
+        enabled: false,
+        conversationId: chat,
+        messageId: 42n
+      },
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    )
   )
 })
