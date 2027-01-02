@@ -1,10 +1,12 @@
 import { afterEach, it, vi, expect } from 'vitest'
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import Workspace from './Workspace'
+import { TaskState } from '@gen/api/v1/task_service_pb'
 import { MessageType } from '@gen/shared/v1/message_pb'
 
 const rpc = vi.hoisted(() => ({
   listFollowUps: vi.fn(),
+  getTask: vi.fn(),
   changeFollowUp: vi.fn(),
   setMessageMark: vi.fn(),
   findSources: vi.fn(),
@@ -15,7 +17,7 @@ const rpc = vi.hoisted(() => ({
 vi.mock('@/lib/network/rpc-client', () => ({
   messageClient: rpc,
   workspaceClient: rpc,
-  taskClient: {}
+  taskClient: rpc
 }))
 vi.mock('@/lib/i18n', () => ({ useI18n: () => ({ locale: 'en' }) }))
 afterEach(() => {
@@ -133,11 +135,9 @@ it('keeps a local reminder edit on conflict and removes a lost source on refresh
 it('recovers reminders online and clears a pending reply on account switch', async () => {
   const { resetWorkspaceSession } = await import('@/lib/network/workspace-session')
   const source = { conversationId: 7n, messageId: 9n, threadRootId: 8n, excerpt: 'review this' }
-  rpc.listFollowUps
-    .mockRejectedValueOnce(new TypeError())
-    .mockResolvedValue({
-      items: [{ id: 1n, version: 3n, source, taskId: 2n, publicationPending: true }]
-    })
+  rpc.listFollowUps.mockRejectedValueOnce(new TypeError()).mockResolvedValue({
+    items: [{ id: 1n, version: 3n, source, taskId: 2n, publicationPending: true }]
+  })
   render(<Workspace chat="7" locate={vi.fn()} />)
   fireEvent.click(screen.getByLabelText('Workspace'))
   fireEvent.click(screen.getByText('Follow-ups'))
@@ -166,4 +166,59 @@ it('rejects a mismatched reply target before navigating from a reminder', async 
   await screen.findByRole('alert')
   expect(locate).not.toHaveBeenCalled()
   expect(screen.queryByText('open this')).toBeNull()
+})
+
+it('refreshes an opened task after mobile approval and drops a mismatched preview', async () => {
+  const source = { conversationId: 7n, messageId: 9n, excerpt: 'Review this' }
+  const row = { id: 1n, version: 6n, source, taskId: 3n }
+  const task = {
+    taskId: 3n,
+    conversationId: 7n,
+    messageId: 9n,
+    state: TaskState.SUCCEEDED,
+    proposal: { content: 'Ready to share' }
+  }
+  rpc.listFollowUps.mockImplementation(async () => ({ items: [{ ...row }] }))
+  rpc.getTask
+    .mockResolvedValueOnce({ task: { ...task, state: TaskState.PENDING } })
+    .mockResolvedValueOnce({ task })
+    .mockResolvedValue({ task: { ...task, messageId: 8n } })
+  render(<Workspace chat="7" locate={vi.fn()} />)
+  fireEvent.click(screen.getByLabelText('Workspace'))
+  fireEvent.click(screen.getByText('Follow-ups'))
+  fireEvent.click(await screen.findByText('Task #3'))
+  await screen.findByText('Review on Android')
+  expect(screen.queryByText('Ready to share')).toBeNull()
+  fireEvent(window, new Event('online'))
+  await screen.findByText('Confirm and send to thread')
+  expect(screen.queryByText('Review on Android')).toBeNull()
+  fireEvent(window, new Event('focus'))
+  await screen.findByText('Task unavailable')
+  expect(screen.queryByText('Ready to share')).toBeNull()
+  expect(screen.queryByText('Confirm and send to thread')).toBeNull()
+})
+
+it('does not reopen a dismissed task preview on refresh', async () => {
+  const source = { conversationId: 7n, messageId: 9n, excerpt: 'Review this' }
+  rpc.listFollowUps.mockImplementation(async () => ({
+    items: [{ id: 1n, version: 6n, source, taskId: 3n }]
+  }))
+  rpc.getTask.mockResolvedValue({
+    task: {
+      taskId: 3n,
+      conversationId: 7n,
+      messageId: 9n,
+      state: TaskState.SUCCEEDED,
+      proposal: { content: 'Preview' }
+    }
+  })
+  render(<Workspace chat="7" locate={vi.fn()} />)
+  fireEvent.click(screen.getByLabelText('Workspace'))
+  fireEvent.click(screen.getByText('Follow-ups'))
+  fireEvent.click(await screen.findByText('Task #3'))
+  fireEvent.click(await screen.findByText('Cancel'))
+  fireEvent(window, new Event('online'))
+  await waitFor(() => expect(rpc.listFollowUps).toHaveBeenCalledTimes(2))
+  expect(rpc.getTask).toHaveBeenCalledTimes(1)
+  expect(screen.queryByText('Confirm and send to thread')).toBeNull()
 })
