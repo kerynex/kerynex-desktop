@@ -231,6 +231,35 @@ function FollowRow({
   const [posting, setPosting] = useState(false)
   const [remove, setRemove] = useState(false)
   const s = row.source
+  const [reviewRequest, setReviewRequest] = useState(0)
+  const [unavailable, setUnavailable] = useState(false)
+  // Task updates do not change the follow-up version. Recheck the open
+  // preview with each fresh list response, including reconnects.
+  useEffect(() => {
+    if (!reviewRequest || !row.taskId || !row.source) return
+    const controller = new AbortController()
+    const signal = workspaceSignal(controller.signal)
+    taskClient
+      .getTask({ taskId: row.taskId }, { signal, timeoutMs: 8000 })
+      .then(({ task }) => {
+        if (signal.aborted) return
+        if (
+          !task ||
+          task.taskId !== row.taskId ||
+          task.conversationId !== row.source?.conversationId ||
+          task.messageId !== row.source?.messageId
+        )
+          throw Error()
+        setReview(task)
+        setUnavailable(false)
+      })
+      .catch(() => {
+        if (signal.aborted) return
+        setReview(undefined)
+        setUnavailable(true)
+      })
+    return () => controller.abort()
+  }, [row, reviewRequest])
   if (!s) return null
   async function options() {
     setGrants(undefined)
@@ -344,21 +373,10 @@ function FollowRow({
         {!!row.taskId && (
           <button
             className={btn}
-            onClick={() =>
-              void taskClient
-                .getTask({ taskId: row.taskId })
-                .then((r) => {
-                  if (!r.task) throw Error()
-                  setReview(r.task)
-                  setStatus(
-                    t(...(states[r.task.state] ?? (['Unknown', '未知'] as [string, string])))
-                  )
-                })
-                .catch(() => {
-                  setReview(undefined)
-                  setStatus(t('Task unavailable', '任务不可用'))
-                })
-            }
+            onClick={() => {
+              setStatus('')
+              setReviewRequest((n) => n + 1)
+            }}
           >
             {t('Task', '任务')} #{String(row.taskId)}
           </button>
@@ -392,7 +410,14 @@ function FollowRow({
             <button className={btn} disabled={posting} onClick={() => void publish(review)}>
               {t('Confirm and send to thread', '确认发送到原话题')}
             </button>
-            <button className={btn} onClick={() => setReview(undefined)}>
+            <button
+              className={btn}
+              onClick={() => {
+                setReviewRequest(0)
+                setReview(undefined)
+                setUnavailable(false)
+              }}
+            >
               {t('Cancel', '取消')}
             </button>
           </div>
@@ -418,6 +443,12 @@ function FollowRow({
           </button>
         </div>
       ))}
+      {unavailable && <p role="status">{t('Task unavailable', '任务不可用')}</p>}
+      {review && (
+        <p role="status">
+          {t(...(states[review.state] ?? (['Unknown', '未知'] as [string, string])))}
+        </p>
+      )}
       {status && <p role="status">{status}</p>}
     </article>
   )
