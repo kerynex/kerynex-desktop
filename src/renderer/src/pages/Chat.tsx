@@ -3,6 +3,7 @@ import { MessageSafety } from '@/components/Safety'
 import { envelopeToMessageItem } from '@/lib/message-envelope'
 import { moveMentions } from '@/lib/mention-offsets'
 import DraftSync from '@/components/DraftSync'
+import {workspaceSignal} from '@/lib/network/workspace-session'
 import Workspace from '@/components/Workspace'
 import TaskPanel from '@/components/TaskPanel'
 import ThreadPanel from '@/components/ThreadPanel'
@@ -37,6 +38,7 @@ import { useGroupStore, fetchGroupInfo } from '@/lib/stores/group-store'
 import { ensureUserFresh } from '@/lib/stores/user-store'
 import {
   messageClient,
+  workspaceClient,
   conversationClient,
   runBackgroundRpcWithRetry
 } from '@/lib/network/rpc-client'
@@ -536,7 +538,7 @@ export default function Chat() {
       target
     })
   }
-  const citation = useRef<MessageItem | null>(null)
+  const citation = useRef<{message:MessageItem;session:AbortSignal} | null>(null)
   const readingAnchor = useRef<string | null>(null)
   const followNewest = useRef(true)
   const [showDetail, setShowDetail] = useState(false)
@@ -587,7 +589,7 @@ export default function Chat() {
     setSafetyTarget(null)
     const pending = citation.current
     citation.current = null
-    if (pending && pending.conversation_id === selectedId) openThread(pending)
+    if (pending && !pending.session.aborted && pending.message.conversation_id === selectedId) openThread(pending.message)
     else setThread(null)
     setReplyTo(null)
     setEditingMsg(null)
@@ -1708,6 +1710,20 @@ export default function Chat() {
 
   const contextMenuActions: ContextMenuAction = {
     onSafety: setSafetyTarget,
+    onFollow: async (msg) => {
+      if (msg.conversation_id !== selectedId || msg.msg_type === MessageType.RECALLED) return
+      try {
+        const result = await workspaceClient.changeFollowUp({
+          action: 'create',
+          conversationId: BigInt(msg.conversation_id),
+          messageId: BigInt(msg.message_id),
+          requestId: crypto.randomUUID()
+        })
+        toast.success(translate(result.conflict ? 'already_following' : 'follow_up_created'))
+      } catch (err) {
+        toastRpcError(err, translate('follow_up_failed'))
+      }
+    },
     onCopy: (msg) => {
       if (msg.content) navigator.clipboard.writeText(msg.content)
     },
@@ -1885,7 +1901,7 @@ export default function Chat() {
             key={myId}
             chat=""
             locate={(message) => {
-              citation.current = message
+              citation.current = {message,session:workspaceSignal()}
               useConversationStore.getState().selectConversation(message.conversation_id)
             }}
           />
@@ -1995,7 +2011,7 @@ export default function Chat() {
               locate={(message) => {
                 if (message.conversation_id === selectedId) openThread(message)
                 else {
-                  citation.current = message
+                  citation.current = {message,session:workspaceSignal()}
                   useConversationStore.getState().selectConversation(message.conversation_id)
                 }
               }}

@@ -9,6 +9,7 @@ import {
 } from '@connectrpc/connect'
 import { createConnectTransport } from '@connectrpc/connect-web'
 import type { DescService } from '@bufbuild/protobuf'
+import { resetWorkspaceSession, workspaceRequest, workspaceSignal } from './workspace-session'
 import { AuthService } from '@gen/api/v1/auth_service_pb'
 import { UserService } from '@gen/api/v1/user_service_pb'
 import { SyncService } from '@gen/api/v1/sync_service_pb'
@@ -49,6 +50,7 @@ export function setApiBaseUrl(url: string | null): void {
   customBaseUrl = url ? normalizeApiBaseUrl(url) : null
   const next = getApiBaseUrl()
   if (prev !== next) {
+    resetWorkspaceSession()
     logger.info('RPC', `API base URL changed: ${prev} → ${next}`)
   }
   rebuildTransport()
@@ -200,6 +202,7 @@ export async function runBackgroundRpcWithRetry<T>(
 // Only the main process can distinguish a revoked session from a failed network request.
 const authInterceptor: Interceptor = (next) => async (req) => {
   const token = await window.auth.getAccessToken()
+  req.signal.throwIfAborted()
   if (token) {
     req.header.set('Authorization', `Bearer ${token}`)
   }
@@ -251,6 +254,25 @@ let currentTransport: Transport = createConnectTransport({
 // stay valid after rebuildTransport() — avoids ES module live-binding issues.
 const transport: Transport = {
   unary(method, signal, timeoutMs, header, input, contextValues) {
+    const service = method.parent.typeName
+    if (
+      ['api.v1.WorkspaceService', 'api.v1.SafetyService', 'api.v1.TaskService'].includes(service) ||
+      (service === 'api.v1.MessageService' && method.name === 'GetMessage')
+    ) {
+      const bound = workspaceSignal(signal)
+      const canReplay = [
+        'ListFollowUps',
+        'ChangeFollowUp',
+        'PublishFollowUp',
+        'GetMessage'
+      ].includes(method.name)
+      return workspaceRequest(
+        bound,
+        () =>
+          currentTransport.unary(method, bound, timeoutMs ?? 8000, header, input, contextValues),
+        (error) => canReplay && isRetryableBackgroundRpcError(error)
+      )
+    }
     return currentTransport.unary(method, signal, timeoutMs, header, input, contextValues)
   },
   stream(method, signal, timeoutMs, header, input, contextValues) {
