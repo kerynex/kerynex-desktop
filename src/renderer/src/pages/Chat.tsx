@@ -21,8 +21,7 @@ import {
   Trash2,
   AppWindow,
   FileIcon,
-  Loader2,
-  Check
+  Loader2
 } from 'lucide-react'
 import { useConversationStore } from '@/lib/stores/conversation-store'
 import {
@@ -94,6 +93,7 @@ import { replacePreview } from '@/lib/conversation-preview'
 import { int64ToString } from '@/lib/int64'
 import { extractEntities } from '@/lib/message-entities'
 import { HistorySearch } from '@/components/HistorySearch'
+import { Receipt, useActivity } from '@/components/Activity'
 import { t as translate } from '@/lib/i18n'
 import {
   advanceConversationAfterOutboundMessage,
@@ -1015,6 +1015,7 @@ export default function Chat() {
     await window.api.db.localMessages.insert(toLocalMessageDbRecord(localMsg))
     if (!inThread && useConversationStore.getState().selectedId === selectedId) {
       followNewest.current = true
+      activity.edit(false)
       setInput('')
       setMentions([])
       setMentionActive(false)
@@ -1809,6 +1810,7 @@ export default function Chat() {
   }
 
   const myId = myProfile?.user_id || 0
+  const activity = useActivity(selectedId, '0', myId, messages, conv?.last_message_id)
   const visibleById = useMemo(
     () => new Map<string, MessageItem>(messages.map((m) => [m.message_id, m] as const)),
     [messages]
@@ -1945,9 +1947,9 @@ export default function Chat() {
             />
             <div className="min-w-0">
               <h2 className="text-[14px] font-semibold truncate">{emojiText(title)}</h2>
-              {signature && (
+              {(activity.typing || signature) && (
                 <p className="text-xs text-[var(--muted-foreground)] truncate mt-0.5">
-                  {emojiText(signature)}
+                  {emojiText(activity.typing || signature || '')}
                 </p>
               )}
             </div>
@@ -2188,15 +2190,7 @@ export default function Chat() {
                             })}
                             {msg.edited ? ` (${translate('edited')})` : ''}
                           </span>
-                          {isSelf && (
-                            <span
-                              className="inline-flex items-center gap-0.5"
-                              title={translate('sent')}
-                              aria-label={translate('sent')}
-                            >
-                              <Check size={11} strokeWidth={2.5} />
-                            </span>
-                          )}
+                          {isSelf && <Receipt chat={selectedId} value={activity.receipt(msg.message_id)} />}
                           <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[11px] text-white bg-black/80 rounded-md whitespace-nowrap opacity-0 pointer-events-none group-hover/time:opacity-100 transition-opacity">
                             {fullDatetime}
                           </span>
@@ -2314,7 +2308,7 @@ export default function Chat() {
                         )}
                         {lm.send_state === 2 && (
                           <span className="inline-flex items-center gap-0.5 text-[11px] text-[var(--muted-foreground)]">
-                            <Check size={11} strokeWidth={2.5} /> {translate('sent')}
+                            {translate('sent')}
                           </span>
                         )}
                       </div>
@@ -2389,7 +2383,9 @@ export default function Chat() {
               <EmojiTextarea
                 ref={inputRef}
                 value={input}
+                onBlur={() => activity.edit(false)}
                 onChange={(e) => {
+                  activity.edit(!!e.target.value.trim())
                   handleInputChange(e.target.value, e.target.selectionStart ?? undefined)
                   e.target.style.height = 'auto'
                   e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'

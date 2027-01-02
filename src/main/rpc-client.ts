@@ -1,6 +1,7 @@
 import { createClient, type Client, type Interceptor, type Transport } from '@connectrpc/connect'
 import { createConnectTransport } from '@connectrpc/connect-node'
 import type { DescService } from '@bufbuild/protobuf'
+import { ActivityService } from '../generated/api/v1/activity_service_pb'
 import { AuthService } from '../generated/api/v1/auth_service_pb'
 import { SyncService } from '../generated/api/v1/sync_service_pb'
 import { ConversationService } from '../generated/api/v1/conversation_service_pb'
@@ -79,6 +80,7 @@ export function createMainRpcClient<S extends DescService>(service: S): Client<S
   return createClient(service, transport)
 }
 
+export const mainActivityClient = createClient(ActivityService, transport)
 export const mainAuthClient = createClient(AuthService, transport)
 export const mainSyncClient = createClient(SyncService, transport)
 export const mainConversationClient = createClient(ConversationService, transport)

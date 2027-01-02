@@ -8,6 +8,7 @@ import { envelopeToMessageItem } from '@/lib/message-envelope'
 import { mergeHistory } from '@/lib/history-page'
 import { useUserStore } from '@/lib/stores/user-store'
 import type { MessageItem } from '@/lib/stores/message-store'
+import { Receipt, useActivity } from './Activity'
 import MessageBubble from './MessageBubble'
 import MessageReactions from './MessageReactions'
 
@@ -128,6 +129,7 @@ export default function ThreadPanel({
       })
     )
   }, [messages, rows, conversation, root, rootVisible, error])
+  const activity = useActivity(conversation, root, myId, timeline)
   const original = timeline.find((m) => m.message_id === root)
   const parent = timeline.find(
     (m) => m.message_id === parentId && m.msg_type !== MessageType.RECALLED
@@ -161,6 +163,7 @@ export default function ThreadPanel({
     try {
       follow.current = true
       await onSend(text, parent)
+      activity.edit(false)
       setText('')
       setParentId(root)
     } finally {
@@ -207,6 +210,9 @@ export default function ThreadPanel({
             onContextMenu={(e) => onContextMenu(e, m)}
           />
           <MessageReactions msg={m} />
+          {m.sender_id === myId && (
+            <Receipt chat={conversation} value={activity.receipt(m.message_id)} />
+          )}
         </>
       )}
     </article>
@@ -218,7 +224,7 @@ export default function ThreadPanel({
     >
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4 font-semibold">
         <MessagesSquare size={18} className="text-[var(--primary)]" />
-        {t('thread_title')}
+        {activity.typing || t('thread_title')}
         <button
           aria-label={t('close')}
           className="ml-auto rounded-lg p-2 hover:bg-[var(--muted)]"
@@ -266,7 +272,9 @@ export default function ThreadPanel({
           <div className="flex text-xs text-[var(--muted-foreground)]">
             <span className="truncate">
               {parent
-                ? emojiText(t('reply') + ' ' + getUser(parent.sender_id).nickname + ' · #' + parentId)
+                ? emojiText(
+                    t('reply') + ' ' + getUser(parent.sender_id).nickname + ' · #' + parentId
+                  )
                 : t('thread_missing')}
             </span>
             {parentId !== root && (
@@ -281,7 +289,11 @@ export default function ThreadPanel({
             value={text}
             placeholder={t('thread_compose')}
             disabled={sending}
-            onChange={(e) => setText(e.target.value)}
+            onBlur={() => activity.edit(false)}
+            onChange={(e) => {
+              activity.edit(!!e.target.value.trim())
+              setText(e.target.value)
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault()

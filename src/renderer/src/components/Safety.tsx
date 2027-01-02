@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { ActivitySettings } from './Activity'
 import { Paperclip, ShieldCheck } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { safetyClient, agentClient, messageClient, getApiBaseUrl } from '@/lib/network/rpc-client'
@@ -373,6 +374,7 @@ export default function Safety() {
       <button className={button} disabled={busy} onClick={() => void run(refresh)}>
         {tr('Refresh', '刷新')}
       </button>
+      <ActivitySettings/>
       <h3>{tr('Agent access', 'Agent 数据授权')}</h3>
       <p>
         {tr(
